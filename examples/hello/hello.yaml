@@ -1,10 +1,11 @@
 doctype: meloc/module@0.0.0
 name: hello
 
+output:
+  type: text
+  formula: expr "Hello, {person}!"
+
 inputs:
   - name: person
     type: text?
     default-value: expr "world"
-
-output:
-  formula: expr "Hello, {person}!"

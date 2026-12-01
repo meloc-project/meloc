@@ -40,7 +40,8 @@ output:
   formula: "Hello, {person}!"
 
 inputs:
-  - name: person
+  -
+    name: person
     type: text
 ```
 

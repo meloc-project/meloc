@@ -2,11 +2,11 @@
 
 <img src="logo.png" alt="Meloc Logo" width="100" />
 
-A specification to build software through declarations. Define reusable software modules with rules, states and contracts in plain [YAML](https://yaml.org/). The runtime handles execution. You focus on behavior, not implementation.
+A specification to build software through declarations. Define reusable software modules with rules, states and contracts in plain text over [NestedText](https://nestedtext.org/). The runtime handles execution. You focus on behavior, not implementation.
 
 See the [specification](spec/index.md).
 
-## What Meloc does
+## What Meloc Does
 
 Meloc uses modules as its basic unit of software composition and execution, comparable to a class in an object-oriented language or a WASM module. Here are the differences:
 
@@ -29,15 +29,15 @@ Meloc aims to be a good alternative to general-purpose programming languages for
 
 ## Minimal example
 
-`hello.yaml`
+`hello.meloc`
 
-```yaml
-doctype: meloc/module@0.0.0
+```nestedtext
+doctype: meloc@0.0.0/module
 name: hello
 
 output:
   type: text
-  formula: expr "Hello, {person}!"
+  formula: "Hello, {person}!"
 
 inputs:
   - name: person

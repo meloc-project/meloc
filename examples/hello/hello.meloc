@@ -1,2 +1,12 @@
-input name : text
-output = "Hello, {name}!"
+doctype: meloc@0.0.0/module
+name: hello
+
+output:
+    type: text
+    formula: "Hello, {who}!"
+
+inputs:
+    -
+        name: who
+        type: text?
+        default-value: "world"

@@ -5,61 +5,71 @@ data:
   - name: board
     type: list(symbol?)
     count: 9
+    initial-value: list(none, -count 9)
 
 selects:
   - name: symbol
-    option-type: text
     options:
-      x: expr "✗"
-      o: expr "○"
+      - cross
+      - circle
 
 actions:
   - name: mark
+    affects:
+      - board
+    do: board.set(index, current-player)
+    preconditions:
+      - check: not is-game-over
+        otherwise: expr "The game is over"
+      - check: board.get(index).equals(none)
+        otherwise: expr "The cell is already occupied"
     inputs:
       - name: index
         type: number
-        is-natural: yes
-        min-value: 1
-        max-value: 9
-    preconditions:
-      - check: not is-game-over
-        error-message: expr "Game is over"
-      - check: board.get(index).equals(none)
-        error-message: expr "Cell is already occupied"
-    modifies-data: yes
-    do: board.get(index).set(current-player)
+        rules:
+          is-natural: true
+          max-value: 9
 
 derived:
   - name: current-player
     type: symbol
-    formula: if turn.is-odd then symbol.x else symbol.y
+    formula: if turn.is-odd then symbol.cross else symbol.circle
+
   - name: turn
     type: number
-    formula: board.filled.count.add(1)
-  - name: is-game-over
-    type: assertion
-    formula: not winner.equals(none) or board.filled.count.equals(9)
+    formula: board.where(it = some).count + 1
+
   - name: winner
-    type: symbol
+    type: symbol?
     formula: |
-      lines.find-and-transform(
-        if it.get(1).equals(it.get(2)) and it.get(2).equals(it.get(3))
+      lines.transform(
+        if it.get(1) = it.get(2) = it.get(3) = some
         then it.get(1)
         else none
       )
+
+  - name: is-game-over
+    type: assertion
+    formula: winner = some or board.all(it = some)
+
   - name: lines
-    type: list(list(symbol))
-    formula: |
+    type: list(list(symbol?))
+    formula: line-indices.transform(board.get-many(it))
+
+static:
+  - name: line-indices
+    type: list(list(number))
+    value: |
       list(
         # horizontal
-        board.get-many(1, 2, 3),
-        board.get-many(4, 5, 6),
-        board.get-many(7, 8, 9),
+        list(1, 2, 3),
+        list(4, 5, 6),
+        list(7, 8, 9),
         # vertical
-        board.get-many(1, 4, 7),
-        board.get-many(2, 5, 8),
-        board.get-many(3, 6, 9), 
+        list(1, 4, 7),
+        list(2, 5, 8),
+        list(3, 6, 9), 
         # diagonal
-        board.get-many(1, 5, 9),
-        board.get-many(3, 5, 7)
+        list(1, 5, 9),
+        list(3, 5, 7)
       )

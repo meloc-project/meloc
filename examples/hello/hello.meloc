@@ -3,10 +3,10 @@ name: hello
 
 output:
     type: text
-    formula: "Hello, {who}!"
+    formula: "Hello, {name}!"
 
 inputs:
     -
-        name: who
+        name: name
         type: text?
         default-value: "world"

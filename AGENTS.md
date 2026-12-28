@@ -12,7 +12,9 @@ Meloc is a specification (spec) to **build software through a simple, data-orien
 
 A **module** is a text document that represents a complete, self-contained and portable piece of software. The tool that reads and executes it is the **interpreter**. The person, entity or technology that writes it is the **author**.
 
-My goal is to define the definitive version 0.0.0 of the spec before spring 2027. Current documents are outdated, so trust this document before anything you could read there.
+The repository for the interpreter can be found at GitHub: [Meloc Interpreter](https://github.com/meloc-project/meloc-interpreter).
+
+My goal is to define the definitive version 0.1.0 of the spec before spring 2027. Current documents are outdated, so trust this document before anything you could read there.
 
 ## Your Task
 
@@ -34,6 +36,12 @@ If my prompt can be is ambiguous or can be interpreted in different ways ask me 
 
 Meloc is for AI agents, individuals, and teams building software that needs to evolve in a controlled, predictable way while minimizing future technical debt. Meloc aims to reduce the technical decisions required during development, allowing teams to focus on business decisions instead. This also reduces ambiguity, verification effort, and maintenance compared with conventional programming languages.
 
+### Application Scope
+
+Meloc is suited to software whose behavior can be represented through its data-oriented model: data, rules, calculations, transformations, and state. Its applicability depends on whether a project’s behavior can be reasonably expressed in that model, not on its industry or target platform.
+
+Some operations, such as low-level hardware control, intensive graphics processing, or advanced numerical computation, may require specialized capabilities or external implementations. Meloc can still describe the software’s higher-level logic or coordinate those components.
+
 ### The Principles
 
 To minimize technical debt and support software that evolves in a controlled way, Meloc is guided by these principles:
@@ -51,18 +59,6 @@ Together, these principles aim to reduce ambiguity, unnecessary decisions, poten
 Other principles matter, too, but are secondary: software should be lightweight and efficient, making the best possible use of available resources.
 
 > **Details may change; principles should not.**
-
-### Application Scope
-
-Meloc is a **general-purpose specification for declarative, data-oriented software with deterministic behavior**.
-
-Its purpose is to provide a better way to create software by describing properties and formulas rather than writing traditional imperative code. Software behavior is expressed through data, rules, calculations, transformations, and state.
-
-Meloc aims to make software easier to build, understand, verify, and maintain by both humans and AI agents, minimizing unnecessary decisions and implementation complexity.
-
-Its applicability is determined by the nature of the software rather than its industry or platform. If its behavior can be reasonably represented through Meloc’s declarative model, it should be a potential use case.
-
-Some types of software may require specialized capabilities or external implementations for operations that fall outside this model, such as low-level hardware control, intensive graphics processing, or advanced numerical computation. This does not necessarily prevent Meloc from describing their higher-level logic or coordinating their components.
 
 ### Meloc’s History
 
@@ -95,20 +91,15 @@ And that’s where you come in. You can help me refine the specification, challe
 
 The following use cases are concrete examples that will temporarily serve to validate Meloc’s expressiveness, usability, and practical applicability:
 
-- A greeter function.
-- A minimal password generator.
-- A minimal, stateful Tic-tac-toe engine.
-- A minimal RPG duel engine with dependencies.
-- A stateless budget calculator defining typed structures of key-value pairs.
-- A simple Hangman game executing from the console and storing data in a file.
-- An inventory system demonstrating relationships between properties.
-- Timers and cooldowns.
-- A shopping cart system retrieving data from a database.
-- A complete application stack (mobile/web + back end) for a specific Pokérole RPG campaign with two players.
+- Greeter function (validated ✅)
+- Budget calculator (in progress 💬)
+- Stateful Tic-tac-toe engine (in progress 💬)
+- Pricing engine in evolution (planned 📄)
+
 
 These examples are not intended to define or limit Meloc’s application scope. They are initial validation scenarios that will help identify limitations, refine the specification, and evaluate whether Meloc provides a meaningful advantage over traditional programming approaches.
 
-### Functionality Roadmap for v0.0.0 (MVP)
+### Functionality Roadmap for v0.1.0 (MVP)
 
 - Doctype.
 - Safe names.
@@ -151,7 +142,7 @@ I initially wanted to use YAML 1.2 as the base serialization format. See the rea
 
 ### 3. Interpreter
 
-The **core library** will be a crate built in Rust 1.100, available from Meloc 0.0.0. This version will also offer a functional **console implementation** (Mac/Linux/PowerShell). Other target environments like web (JavaScript) and mobile (Android/iOS) will be implemented in future releases.
+The **core library** will be a crate built in Rust 1.100, available from Meloc 0.1.0. This version will also offer a functional **console implementation** (Mac/Linux/PowerShell). Other target environments like web (JavaScript) and mobile (Android/iOS) will be implemented in future releases.
 
 The core interpreter and each of its implementations will have different release versions from the spec’s release version they follow.
 
@@ -478,7 +469,7 @@ In progress...
 ### a) hello.yaml
 
 ```meloc
-doctype: meloc@0.0.0/module
+doctype: meloc@0.1.0/module
 name: hello
 
 output:
@@ -502,7 +493,7 @@ def hello(person="world"):
 ### (b) tic-tac-toe.yaml
 
 ```yaml
-doctype: meloc@0.0.0/module
+doctype: meloc@0.1.0/module
 name: tic-tac-toe
 
 data:
@@ -609,7 +600,7 @@ Leyenda:
 **Meloc**
 
 ```meloc
-doctype: meloc@0.0.0/module
+doctype: meloc@0.1.0/module
 name: budget-calculator
 
 output:
@@ -863,7 +854,7 @@ Una vez alcanzada su versión estable, Meloc aspira a definir reglas explícitas
 **Meloc**
 
 ```meloc
-doctype: meloc@0.0.0/module
+doctype: meloc@0.1.0/module
 name: tic-tac-toe
 
 output:

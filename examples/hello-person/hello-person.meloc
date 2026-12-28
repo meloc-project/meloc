@@ -1,16 +1,28 @@
 doctype: meloc@0.1.0/module
-name: hello-object
-dependencies:
-    person: 1.0.0
+name: hello-person
 
 output:
-    formula:
-        > "Hello, {person.name}! You are "
-        > .add(person.age.to-text.with-thousand-separators)
-        > " years old."
+  type: text
+  formula:
+    > "Hello, {person.name}! You are ".add(
+    >   person.age.as-text.with-thousand-separators
+    > ).add(
+    >   " years old."
+    > )
 
 inputs:
-    -
-        name: person
-        type: person
-        default-value: person("world", 4500000000)
+  -
+    name: person
+    type: person
+    default-value: person("world", 4500000000)
+
+structures:
+  -
+    name: person
+    properties:
+      -
+        name: name
+        type: text
+      -
+        name: age
+        type: number

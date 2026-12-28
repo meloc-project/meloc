@@ -1,4 +1,4 @@
-doctype: meloc@0.0.0/module
+doctype: meloc@0.1.0/module
 name: hello-object
 dependencies:
     person: 1.0.0

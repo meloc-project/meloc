@@ -32,7 +32,7 @@ Meloc aims to be a good alternative to general-purpose programming languages for
 `hello.meloc`
 
 ```nestedtext
-doctype: meloc@0.0.0/module
+doctype: meloc@0.1.0/module
 name: hello
 
 output:
@@ -54,7 +54,7 @@ Want to know more? See the whole [specification](spec/index.md).
 ## Current status
 
 - 🔬 Experimental — MVP in development
-- 📅 v0.0.0 showing that tic-tac-toe works – Spring 2027
+- 📅 v0.1.0 showing that tic-tac-toe works – Spring 2027
 - 📅 Future releases adding storage capabilities — Hopefully winter 2027
 - 📅 Future releases integrating the core interpreter in more environments and implementing more capabilities — Coming Soon
 

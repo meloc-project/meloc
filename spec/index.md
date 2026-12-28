@@ -1,6 +1,6 @@
 # The Meloc Specification
 
-- **Specification version**: 0.0.0 (MVP, in development)
+- **Specification version**: 0.1.0 (MVP, in development)
 - **Last update**: 8 December 2026
 
 Meloc is a specification for building software through declarations. It defines a minimal, human-readable schema for creating complete, self-contained, and portable software modules that humans and AI agents can understand, verify, and maintain.
@@ -38,7 +38,7 @@ When hosted in a file system, a module MUST use the `.meloc` file extension, and
 Example:
 
 ```meloc
-doctype: meloc@0.0.0/module
+doctype: meloc@0.1.0/module
 name: mood-tracker
 display-name: Mood Tracker
 ```
@@ -99,7 +99,7 @@ The interpreter MUST declare which specification version it supports and MUST re
 Example:
 
 ```meloc
-doctype: meloc@0.0.0/module
+doctype: meloc@0.1.0/module
 ```
 
 ### 4.2 `name`
@@ -111,7 +111,7 @@ When the module is hosted in a file system, the file name without the extension 
 Example:
 
 ```meloc
-doctype: meloc@0.0.0/module
+doctype: meloc@0.1.0/module
 name: mood-tracker
 ```
 
@@ -302,7 +302,7 @@ Rule fields:
 - `max-value`: the maximum allowed value.
 - `min-value`: the minimum allowed value.
 
-In 0.0.0, rule fields are specified but not enforced yet.
+In 0.1.0, rule fields are specified but not enforced yet.
 
 Native properties and functions:
 
@@ -519,13 +519,13 @@ While the specification is below 1.0, it is unstable and every version MUST be w
 
 ## 11. Implementations
 
-The core library is written in Rust 1.100. Version 0.0.0 also provides a functional console implementation for macOS, Linux, and PowerShell. Web (JavaScript) and mobile (Android/iOS) implementations are planned for future releases.
+The core library is written in Rust 1.100. Version 0.1.0 also provides a functional console implementation for macOS, Linux, and PowerShell. Web (JavaScript) and mobile (Android/iOS) implementations are planned for future releases.
 
 The core interpreter and each implementation have their own release versions, independent from the specification version they follow.
 
-## 12. MVP Scope (0.0.0)
+## 12. MVP Scope (0.1.0)
 
-Version 0.0.0 is the first MVP of Meloc. It aims to demonstrate that software can be built with declarations through the project's validation scenarios. Its roadmap includes:
+Version 0.1.0 is the first MVP of Meloc. It aims to demonstrate that software can be built with declarations through the project's validation scenarios. Its roadmap includes:
 
 - Doctype and safe names.
 - Value types: assertion, number, text, list, and none/some (`?`).
@@ -538,14 +538,14 @@ Version 0.0.0 is the first MVP of Meloc. It aims to demonstrate that software ca
 - Calculations: `derived` formulas.
 - A console interpreter that validates modules and produces clear, predictable errors.
 
-Not every capability described in this document is implemented yet. In particular, rule fields and part of the mutation semantics are still pending in the 0.0.0 interpreter. Anything the interpreter cannot execute MUST be rejected with an explicit error instead of failing silently.
+Not every capability described in this document is implemented yet. In particular, rule fields and part of the mutation semantics are still pending in the 0.1.0 interpreter. Anything the interpreter cannot execute MUST be rejected with an explicit error instead of failing silently.
 
 ## Appendix A. Minimal Module
 
 `hello.meloc`:
 
 ```meloc
-doctype: meloc@0.0.0/module
+doctype: meloc@0.1.0/module
 name: hello
 
 output:

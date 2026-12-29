@@ -1,9 +1,9 @@
 # The Meloc Specification
 
 - **Specification version**: 0.1.0 (MVP, in development)
-- **Last update**: 8 December 2026
+- **Last update**: 29 December 2026
 
-Meloc is a specification for building software through declarations. It defines a minimal, human-readable schema for creating complete, self-contained, and portable software modules that humans and AI agents can understand, verify, and maintain.
+Meloc is a specification for building software through a data-oriented, declarative model. It defines a minimal, human-readable schema for creating complete, self-contained, and portable software modules that humans and AI agents can understand, verify, and maintain.
 
 This document is the normative reference for the Meloc language. The key words MUST, MUST NOT, SHOULD, SHOULD NOT, and MAY are to be interpreted as described in [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119).
 
@@ -17,10 +17,9 @@ Meloc modules are:
 - Self-descriptive
 - Minimal
 - Able to receive and return data
-- Able to declare and manage internal data
-- Able to offer available actions
+- Able to declare internal data
 
-Meloc is guided by seven principles: human-first software, data over code, simplicity, transparency, security and reliability, universality and reusability, and controlled evolution. They prioritize clarity, verifiability, and maintainability over expressiveness or raw efficiency.
+Meloc is guided by seven principles: human-first software, data over code, security and reliability, transparency, simplicity, universality and reusability, and controlled evolution. They prioritize clarity, verifiability, and maintainability over expressiveness or raw efficiency.
 
 ## 2. Document Format
 
@@ -67,26 +66,24 @@ The following words are reserved and MUST NOT be used as safe names:
 
 ### 3.3 Uniqueness
 
-Every named element MUST be unique within its scope: property names inside a module, inputs inside the same function, options inside the same select, and so on.
+Every named element MUST be unique within its scope: property names inside a module, properties inside the same structure, options inside the same select, and so on.
 
 ## 4. Module Fields
 
 The following table summarizes the fields a module may contain.
 
-| Field | Value | Required |
-| --- | --- | --- |
-| `doctype` | Text | Yes |
-| `name` | Safe name | Yes |
-| `display-name` | Text | No |
-| `version` | Semantic version | No |
-| `inputs` | List of input properties | No |
-| `output` | Output definition | No |
-| `static` | List of static properties | No |
-| `data` | List of data properties | No |
-| `derived` | List of derived properties | No |
-| `actions` | List of actions | No |
-| `operations` | List of operations | No |
-| `selects` | List of selects | No |
+| Field          | Value                      | Required |
+| -------------- | -------------------------- | -------- |
+| `doctype`      | Text                       | Yes      |
+| `name`         | Safe name                  | Yes      |
+| `display-name` | Text                       | No       |
+| `version`      | Semantic version           | No       |
+| `inputs`       | List of input properties   | No       |
+| `output`       | Output definition          | No       |
+| `static`       | List of static properties  | No       |
+| `derived`      | List of derived properties | No       |
+| `selects`      | List of selects            | No       |
+| `structures`   | List of structures         | No       |
 
 ### 4.1 `doctype`
 
@@ -172,33 +169,12 @@ Example:
 ```meloc
 static:
   -
-    name: line-positions
-    type: list(list(number))
-    value: list(list(1, 2, 3), list(4, 5, 6))
+    name: fruits
+    type: list(text)
+    value: list("Peach 🍑", "Apple 🍏", "Banana 🍌")
 ```
 
-### 4.8 `data`
-
-Declares mutable properties. It is optional and MUST be a list of data properties. Each data property is a dictionary with:
-
-- `name` (MUST): a safe name, unique among the module properties.
-- `type` (MUST): a type expression.
-- `access` (MAY): `open` (default), `controlled`, or `private`. See §7.
-- `initial-value` (MUST): a formula expression.
-
-Data properties are always readable and modifiable from inside the module. From outside, `open` allows reading and modification, `controlled` allows reading only, and `private` hides the property.
-
-Example:
-
-```meloc
-data:
-  -
-    name: board
-    type: list(text?)
-    initial-value: list()
-```
-
-### 4.9 `derived`
+### 4.8 `derived`
 
 Declares properties calculated from other properties. It is optional and MUST be a list of derived properties. Each derived property is a dictionary with:
 
@@ -214,33 +190,12 @@ Example:
 ```meloc
 derived:
   -
-    name: turn
+    name: fruit-count
     type: number
-    formula: board.filter(it = some).count.add(1)
+    formula: fruits.count
 ```
 
-### 4.10 `actions`
-
-Declares functions that may modify the module's data. It is optional and MUST be a list of actions. Each action is a dictionary with:
-
-- `name` (MUST): a safe name, unique among the module properties.
-- `access` (MAY): `open` (default) or `private`. See §7.
-- `inputs` (MAY): a list of input properties with the same shape as §4.5.
-- `modifies` (MAY): a list of safe names referring to data properties.
-- `do` (MUST): a formula expression. Mutation (`//`) is only allowed on properties listed in `modifies`.
-
-An action is invoked from outside the module, and its inputs are only visible inside it.
-
-### 4.11 `operations`
-
-Declares pure functions that return a value without modifying the module's data. It is optional and MUST be a list of operations. Each operation is a dictionary with:
-
-- `name` (MUST): a safe name, unique among the module properties.
-- `access` (MAY): `open` (default) or `private`. See §7.
-- `inputs` (MAY): a list of input properties with the same shape as §4.5.
-- `output` (MUST): a dictionary with `type` and `formula`, like §4.6.
-
-### 4.12 `selects`
+### 4.9 `selects`
 
 Declares named enumerations. It is optional and MUST be a list of selects. Each select is a dictionary with:
 
@@ -260,6 +215,40 @@ selects:
       - circle
 ```
 
+### 4.10 `structures`
+
+Declares named groups of typed properties. It is optional and MUST be a list of structures. Each structure is a dictionary with:
+
+- `name` (MUST): a safe name, unique among the module's structures and selects.
+- `properties` (MUST): a non-empty list of properties. Each one is a dictionary with:
+  - `name` (MUST): a safe name, unique within the structure.
+  - `type` (MUST): a type expression (§5).
+
+A structure name MAY be used as a type expression (§5). A value of that type is built by calling the structure name as a constructor, with one value per property in declaration order: `person("Ada", 36)`. Its properties are read with the dot separator: `author.name`.
+
+Equality compares structures by value, never by reference: two values of the same structure are equal when all their properties are equal, so `person("Ada", 36) = person("Ada", 36)` resolves to `yes`.
+
+Example:
+
+```meloc
+structures:
+  -
+    name: person
+    properties:
+      -
+        name: name
+        type: text
+      -
+        name: age
+        type: number
+
+static:
+  -
+    name: author
+    type: person
+    value: person("Ada", 36)
+```
+
 ## 5. Types
 
 Properties and outputs declare their type with a **type expression**. Types constrain the values a property may hold at any moment.
@@ -270,12 +259,13 @@ A type expression is one of:
 
 - A base type: `assertion`, `number`, or `text`.
 - A list type: `list(T)`, where `T` is a type expression.
-- The name of a select (§4.12).
+- The name of a select (§4.9).
+- The name of a structure (§4.10).
 - Any of the above followed by `?`, which marks it as optional (§5.6).
 
-When lists are nested, the deepest level MUST be a base type or a select. Examples: `number`, `list(list(text))`, `number?`, `list(list(assertion?)?)?`.
+When lists are nested, the deepest level MUST be a base type, a select, or a structure. Examples: `number`, `list(list(text))`, `number?`, `list(list(assertion?)?)?`.
 
-All values match `some`, the opposite of `none` (absence of value). A property MUST hold a `some` value unless its type is optional.
+All values except the empty text `""` (§5.4) match `some`, the opposite of `none` (absence of value). A property MUST hold a `some` value unless its type is optional.
 
 Rule fields constrain a property or an output beyond its type. They are declared as sibling fields of `type`, and the available rules depend on the type.
 
@@ -329,6 +319,8 @@ The type is written `text`. It admits any UTF-8 sequence: `Hello, Meloc! 🍑`.
 
 Equality is literal: `"hello" = " hello "` resolves to `no`.
 
+The empty text equals `none`: `"" = none` MUST resolve to `yes`.
+
 Rule fields:
 
 - `count`: the fixed length in characters. It is not compatible with optional values (`text?`), `min-count`, or `max-count`.
@@ -361,7 +353,7 @@ Native properties and functions:
 
 The type is written `list(T)`, where `T` is the item type. All items MUST have the same type. Literals are written `list(...)`: `list(yes, no)`, `list(5, -3, 8.75)`.
 
-Equality compares each item: `list(1, 2) = list(1, 2)` resolves to `yes`.
+Equality compares lists by value, never by reference: two lists are equal when they have the same number of items and each item equals the one at the same position, so `list(1, 2) = list(1, 2)` resolves to `yes`.
 
 Indices are whole numbers and 1-based: the first position is always `1`. `get` and `set` require an existing position.
 
@@ -402,7 +394,7 @@ The optional modifier may be used at any level of a type expression: `number?`, 
 
 ## 6. Formulas
 
-A **formula** is an expression used in fields such as `formula`, `default-value`, `initial-value`, `value`, and `do`. It may:
+A **formula** is an expression used in fields such as `formula`, `default-value`, and `value`. It may:
 
 - Use values of any type, including `none` and `some`.
 - Reference other properties in scope.
@@ -431,7 +423,7 @@ Functions receive inputs between parentheses, separated by commas. Inputs may be
 
 Positional and named syntax MUST NOT be mixed in the same call. In named syntax, an assertion input may omit its value to mean `yes` (tag syntax): `create-user(-is-active)`.
 
-Some attributes and functions modify the value itself. This is called **mutation** and is only allowed in actions that declare the affected properties in `modifies`. Mutation uses the double slash separator (`//`) instead of the dot: `my-number//round` mutates the number, while `my-number.round` returns the rounded value.
+Attributes and functions never modify the original value; they always return a new one: `my-number.round` returns the rounded value and leaves `my-number` unchanged.
 
 ### 6.4 `it` expressions
 
@@ -451,24 +443,23 @@ Logic statements use the keywords `if`, `then`, and `else`. All three are mandat
 
 ### 6.7 Scope
 
-A formula can reference properties in its own scope and in enclosing scopes. It cannot see elements nested inside a sibling property: for example, a module formula cannot access an input of one of its actions, while a formula inside that action can. Each function call or action introduces a new scope, and nested `it` expressions shadow outer ones.
+A formula can reference properties in its own scope and in enclosing scopes. It cannot see elements nested inside a sibling property: for example, a module formula cannot reference a structure's property by its bare name, only through a value of that structure, such as `author.name`. Each function call introduces a new scope, and nested `it` expressions shadow outer ones.
 
 ## 7. Access Control
 
 Access control distinguishes two points of view:
 
-- **Inside**: reading or modifying a property from the module's own properties or actions.
-- **Outside**: reading or modifying a property from the interpreter or, in future versions, from another module that consumes it as a dependency.
+- **Inside**: reading a property from the module's own properties.
+- **Outside**: reading a property from the interpreter or, in future versions, from another module that consumes it as a dependency.
 
 The `access` field MAY be present in most properties (input properties are the exception) and accepts:
 
-| Rule | Read from outside | Modify from outside |
-| --- | --- | --- |
-| `open` (default) | Yes | Yes, for data properties |
-| `controlled` | Yes | No |
-| `private` | No | No |
+| Rule             | Read from outside |
+| ---------------- | ----------------- |
+| `open` (default) | Yes               |
+| `private`        | No                |
 
-`controlled` is only valid for data properties. A `private` property is invisible from outside: it behaves as if it did not exist. From inside the module, all properties remain accessible according to their nature.
+A `private` property is invisible from outside: it behaves as if it did not exist. From inside the module, all properties remain accessible. No property can be modified, either from inside or from outside.
 
 ## 8. Module Usage and Life Cycle
 
@@ -478,21 +469,15 @@ During execution, accessible fields are called **properties**. The following pro
 
 - `doctype`, `meloc-version` (extracted from `doctype`), `name`, `display-name`, and `version`: always available and not modifiable.
 - Each input property: available and not modifiable.
-- Each data property, unless private: modifiable from outside only when open.
+- Each static property, unless private: not modifiable.
 - Each derived property, unless private: not modifiable.
-- Each operation and action, unless private.
 
 The interpreter executes a module in this order:
 
 1. Loads static properties (`static`).
-2. Loads operation functions (`operations`).
-3. Loads action functions (`actions`).
-4. Loads input properties (`inputs`).
-5. Loads data properties (`data`).
-6. Loads and calculates derived properties (`derived`).
-7. Produces the output (`output`), if specified.
-
-The interpreter is responsible for data persistence, which is held in memory by default whenever the environment allows it.
+2. Loads input properties (`inputs`).
+3. Loads and calculates derived properties (`derived`).
+4. Produces the output (`output`), if specified.
 
 ## 9. Validation
 
@@ -530,15 +515,14 @@ Version 0.1.0 is the first MVP of Meloc. It aims to demonstrate that software ca
 - Doctype and safe names.
 - Value types: assertion, number, text, list, and none/some (`?`).
 - Value rules for counts, numeric ranges, and natural numbers.
-- Formula expressions: logic, list constructors, property reads, method calls with named arguments, and mutable reads and calls.
+- Formula expressions: logic, list constructors, property reads, and method calls with named arguments.
 - Native properties: numbers (`.round`, `.as-text`), texts (`.trimmed`, `.as-list`), and lists (`.count`).
 - Native methods: numbers (`.divide(by: number)`), texts (`.split(by: text)`), and lists (`.add(item: value)`).
 - Data flow: `output` and `inputs`.
-- State management: `data` and `actions` with `set()`.
 - Calculations: `derived` formulas.
 - A console interpreter that validates modules and produces clear, predictable errors.
 
-Not every capability described in this document is implemented yet. In particular, rule fields and part of the mutation semantics are still pending in the 0.1.0 interpreter. Anything the interpreter cannot execute MUST be rejected with an explicit error instead of failing silently.
+Not every capability described in this document is implemented yet. In particular, rule fields are still pending in the 0.1.0 interpreter. Anything the interpreter cannot execute MUST be rejected with an explicit error instead of failing silently.
 
 ## Appendix A. Minimal Module
 

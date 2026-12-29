@@ -1,55 +1,81 @@
-type Symbol {
+import gleam/list
+
+pub type Player {
   X
   O
 }
 
-type Game {
-  board: List(Symbol?)
-  current_player: Symbol
-  winner: Symbol?
-  is_game_over: Bool
+pub type Cell {
+  Empty
+  Occupied(Player)
 }
 
-fn mark(game: Game, index: Int) -> Game {
-  let board = List.replace(game.board, index, Some(game.current_player))
-  let winner = get_winner(board)
-
-  Game(
-    board: board,
-    current_player: get_next_player(game.current_player),
-    winner: winner,
-    is_game_over: winner != None || List.all(board, fn(cell) { cell != None }),
-  )
+pub type Game {
+  Game(board: List(Cell), turn: Player)
 }
 
-fn get_next_player(current_player: Symbol) -> Symbol {
-  case current_player {
-      X -> O
-      O -> X
+pub type MoveError {
+  InvalidPosition
+  CellOccupied
+  GameFinished
+}
+
+const lines = [
+  #(0, 1, 2), #(3, 4, 5), #(6, 7, 8),
+  #(0, 3, 6), #(1, 4, 7), #(2, 5, 8),
+  #(0, 4, 8), #(2, 4, 6),
+]
+
+fn cell(board: List(Cell), position: Int) -> Cell {
+  let assert Ok(value) = board |> list.drop(position) |> list.first
+  value
+}
+
+pub fn winner(board: List(Cell)) -> Result(Player, Nil) {
+  case lines
+    |> list.find(fn(line) {
+      let #(a, b, c) = line
+      let first = cell(board, a)
+      first != Empty && first == cell(board, b) && first == cell(board, c)
+    })
+  {
+    Ok(#(a, _, _)) -> {
+      let assert Occupied(player) = cell(board, a)
+      Ok(player)
     }
+    Error(_) -> Error(Nil)
+  }
 }
 
-fn get_winner(board: List(Symbol?)) -> Symbol? {
-  let lines = [
-    [0, 1, 2], [3, 4, 5], [6, 7, 8], // horizontal
-    [0, 3, 6], [1, 4, 7], [2, 5, 8], // vertical
-    [0, 4, 8], [2, 4, 6], // diagonal
-  ]
-
-  lines
-  |> List.find_map(fn(line) {
-    case line {
-      [a, b, c] ->
-        case { List.at(board, a), List.at(board, b), List.at(board, c) } {
-          {
-            Ok(Some(x)),
-            Ok(Some(y)),
-            Ok(Some(z)),
+pub fn play(game: Game, position: Int) -> Result(Game, MoveError) {
+  case position, winner(game.board) {
+    _, Ok(_) -> Error(GameFinished)
+    p, _ if p < 0 || p >= 9 -> Error(InvalidPosition)
+    p, _ -> {
+      case cell(game.board, p) {
+        Occupied(_) -> Error(CellOccupied)
+        Empty -> {
+          let board = list.index_map(game.board, fn(value, index) {
+            case index == p {
+              True -> Occupied(game.turn)
+              False -> value
+            }
+          })
+          let turn = case game.turn {
+            X -> O
+            O -> X
           }
-          if x == y && y == z -> Some(x)
-          _ -> None
+          Ok(Game(board, turn))
         }
-      _ -> None
+      }
     }
-  })
+  }
+}
+
+pub fn main() {
+  let initial = Game(list.repeat(Empty, 9), X)
+  let assert Ok(game) =
+    list.try_fold([0, 3, 1, 4, 2], initial, play)
+
+  let assert Ok(X) = winner(game.board)
 }

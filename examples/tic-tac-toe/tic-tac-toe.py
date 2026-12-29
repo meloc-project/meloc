@@ -1,48 +1,44 @@
-from dataclasses import dataclass
 from enum import Enum
 
 
-class Symbol(Enum):
+class Cell(Enum):
+    EMPTY = ""
     X = "X"
     O = "O"
 
 
-@dataclass
-class Game:
-    board: list[Symbol | None]
-    current_player: Symbol
-    winner: Symbol | None
-    is_game_over: bool
+LINES = (
+    (0, 1, 2), (3, 4, 5), (6, 7, 8),
+    (0, 3, 6), (1, 4, 7), (2, 5, 8),
+    (0, 4, 8), (2, 4, 6),
+)
+
+board = [Cell.EMPTY] * 9
+player = Cell.X
 
 
-def next_player(player):
-    return Symbol.O if player == Symbol.X else Symbol.X
-
-
-def get_winner(board):
-    lines = [
-        (0, 1, 2), (3, 4, 5), (6, 7, 8),
-        (0, 3, 6), (1, 4, 7), (2, 5, 8),
-        (0, 4, 8), (2, 4, 6),
-    ]
-
-    for a, b, c in lines:
-        x, y, z = (board[a], board[b], board[c])
-
-        if x is not None and x == y == z:
-            return x
-
+def get_winner():
+    for a, b, c in LINES:
+        if board[a] == board[b] == board[c] != Cell.EMPTY:
+            return board[a]
     return None
 
 
-def mark(game, index):
-    board = game.board.copy()
-    board[index] = game.current_player
-    winner = get_winner(board)
+def play(position):
+    global player
 
-    return Game(
-        board,
-        next_player(game.current_player),
-        winner,
-        winner is not None or all(cell is not None for cell in board),
-    )
+    if not 0 <= position < 9:
+        raise ValueError("Invalid position")
+    if get_winner() is not None:
+        raise ValueError("Game already finished")
+    if board[position] != Cell.EMPTY:
+        raise ValueError("Cell already occupied")
+
+    board[position] = player
+    player = Cell.O if player == Cell.X else Cell.X
+
+
+for position in (0, 3, 1, 4, 2):
+    play(position)
+
+print(get_winner().value)

@@ -1,0 +1,87 @@
+doctype: meloc@0.1.0/module
+name: tic-tac-toe
+
+output:
+  type: player
+  formula: winner
+
+derived:
+  -
+    name: winner
+    type: player?
+    formula:
+      > if lines.exist(
+      >   it = list(player.x, player.x, player.x)
+      > )
+      > then player.x
+      > else if lines.exist(
+      >   it = list(player.o, player.o, player.o)
+      > )
+      > then player.o
+      > else none
+  -
+    name: lines
+    type: list(list(player?))
+    formula: line-positions.transform(it.transform(board.get(it)))
+  -
+    name: current-player
+    type: text
+    formula: if turn.is-odd then player.x else player.o
+  -
+    name: turn
+    type: number
+    formula: board.filter(it = some).count.add(1)
+
+selects:
+  -
+    name: player
+    type: text
+    values:
+      - x
+      - o
+
+static:
+  -
+    name: line-positions
+    type: list(list(number))
+    value:
+      > list(
+      >   list(1, 2, 3), list(4, 5, 6), list(7, 8, 9),
+      >   list(1, 4, 7), list(2, 5, 8), list(3, 6, 9),
+      >   list(1, 5, 9), list(3, 5, 7)
+      > )
+
+data:
+  -
+    name: board
+    type: list(player?)
+    initial-value: list().fill(none, 9)
+
+actions:
+  -
+    name: start
+    modifies:
+      - board
+    do:
+      > play(1) and
+      > play(4) and
+      > play(2) and
+      > play(5) and
+      > play(3)
+  -
+    name: play
+    modifies:
+      - board
+    do: board//set(position, current-player)
+    parameters:
+      -
+        name: position
+        type: number
+        rules:
+          min-value: 1
+          max-value: 9
+    preconditions:
+      - check: winner = some or board.all(it = some)
+        then: "Game already finished"
+      - check: board.get(position) = some
+        then: "Cell already occupied"

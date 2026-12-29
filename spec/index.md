@@ -224,7 +224,7 @@ Declares named groups of typed properties. It is optional and MUST be a list of 
   - `name` (MUST): a safe name, unique within the structure.
   - `type` (MUST): a type expression (§5).
 
-A structure name MAY be used as a type expression (§5). A value of that type is built by calling the structure name as a constructor, with one value per property in declaration order: `person("Ada", 36)`. Its properties are read with the dot separator: `author.name`.
+A structure name MAY be used as a type expression (§5). A value of that type is built by calling the structure name as a constructor, either positionally, with one value per property in declaration order (`person("Ada", 36)`), or by name (`person(name: "Ada", age: 36)`), following the rules in §6.3. Its properties are read with the dot separator: `author.name`.
 
 Equality compares structures by value, never by reference: two values of the same structure are equal when all their properties are equal, so `person("Ada", 36) = person("Ada", 36)` resolves to `yes`.
 
@@ -340,7 +340,7 @@ Native properties and functions:
 - `count`: the number of characters.
 - `ends-with(text: text)`: whether the text ends with the exact given text (assertion).
 - `lowercase`: the text in lowercase.
-- `replace(occurrence: text, replacement: text?, count?)`: replaces all occurrences, or at most `count`; `count=1` replaces only the first. An empty `replacement` removes the occurrences.
+- `replace(occurrence: text, replacement: text?, count?)`: replaces all occurrences, or at most `count`; `count: 1` replaces only the first. An empty `replacement` removes the occurrences.
 - `replace-all(occurrence: text, replacement: text?)`: replaces every occurrence.
 - `replace-first(occurrence: text, replacement: text?)`: replaces only the first occurrence.
 - `spaces-collapsed`: collapses every run of whitespace into a single space.
@@ -376,7 +376,7 @@ Native properties and functions:
 - `has-items`: whether the list contains items (assertion).
 - `join(list: list)`: concatenates two lists.
 - `join-as-text(separator: text)`: joins the items using the separator, converting non-text items.
-- `replace(occurrence: value, replacement: value, count?)`: a copy replacing all matches, or at most `count`; `count=1` replaces only the first match.
+- `replace(occurrence: value, replacement: value, count?)`: a copy replacing all matches, or at most `count`; `count: 1` replaces only the first match.
 - `replace-all(occurrence: value, replacement: value)`: a copy with every match replaced.
 - `reverse`: a copy with the items in reverse order.
 - `set(index: number, value: value)`: a copy with the value at the given position replaced.
@@ -419,9 +419,9 @@ Attributes and functions are accessed with the dot separator (`.`): `some-list.c
 Functions receive inputs between parentheses, separated by commas. Inputs may be passed positionally or by name:
 
 - Positional: `fruits.set(1, "Peach")`
-- Named: `some-list.set(-index 1, -value "Peach")`
+- Named: `fruits.set(index: 1, value: "Peach")`
 
-Positional and named syntax MUST NOT be mixed in the same call. In named syntax, an assertion input may omit its value to mean `yes` (tag syntax): `create-user(-is-active)`.
+Positional and named syntax MUST NOT be mixed in the same call. In named syntax, every input MUST be written as `name: value`, including assertions: `is-active: yes`. The former hyphen syntax (`-name value`) and tag syntax (`-name`) are not part of the language.
 
 Attributes and functions never modify the original value; they always return a new one: `my-number.round` returns the rounded value and leaves `my-number` unchanged.
 

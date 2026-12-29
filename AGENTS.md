@@ -60,9 +60,15 @@ Other principles matter, too, but are secondary: software should be lightweight 
 
 > **Details may change; principles should not.**
 
+### Success Criteria
+
+Meloc should demonstrate that software can be built and maintained with less ambiguity, fewer errors, and less effort through declarations.
+
+Its effectiveness should be evaluated through real use cases, considering human comprehension, correctness, verifiability, maintainability, and the effort required for both humans and AI agents to build and modify software.
+
 ### Meloc’s History
 
-I’ve always wanted to create my own technology. I was first fascinated by Unix systems because they were robust and powerful, but I always wanted something more human. Throughout my life, I’ve explored ideas such as building my own operating system, finding the perfect programming language, and even creating my own programming language. Eventually, I came across the idea that would become Meloc.
+I’ve always wanted to create my own technology. I was first fascinated by Unix systems because they were robust and powerful, but I always wanted something more human. Throughout my life, I’ve explored ideas such as building my own operating system, finding the perfect programming language, and even creating my own language. Eventually, I came across the idea that would become Meloc.
 
 For me, the hardest part of software design is decision-making. You constantly have to make choices, and making the wrong ones can cost you a great deal of time. What if the tools you used could eliminate at least 50% of the decisions you had to make? Software development would become much easier. And if those tools were accessible even to people without programming knowledge, building software could become accessible to everyone. Meloc was my attempt to make that possible, although initially I thought I would have to build a lot of software from scratch.
 
@@ -76,14 +82,13 @@ Meloc should not simply be a tool for building software without programming, bec
 - A strong emphasis on verifiability, deterministic behavior, and explicit errors.
 - A focus on preserving original intentions throughout software creation and evolution.
 
-This brings us to the current stage of the Meloc project. There’s still work to do:
+Other decisions like dropping YAML in favor of NestedText finally bring us to the current stage of the Meloc project. There’s still work to do:
 
 - Finish the minimal specification.
 - Create an AI-first workflow: intention → Meloc → validation → execution.
 - Test token efficiency through real-world tasks.
-- Build a small, useful interpreter first.
+- Finish the interpreter first.
 - Create comparative benchmarks using representative tasks.
-- Reduce the initial scope and find a suitable niche to start with.
 
 And that’s where you come in. You can help me refine the specification, challenge its decisions, and bring this project to life!
 
@@ -92,32 +97,62 @@ And that’s where you come in. You can help me refine the specification, challe
 The following use cases are concrete examples that will temporarily serve to validate Meloc’s expressiveness, usability, and practical applicability:
 
 - Greeter function (validated ✅)
-- Budget calculator (in progress 💬)
+- Budget calculator (validated ✅)
 - Stateful Tic-tac-toe engine (in progress 💬)
 - Pricing engine in evolution (planned 📄)
 
+> **TO BE DELETED**
+>
+> - A minimal RPG duel engine with dependencies.
+> - A simple Hangman game executing from the console and storing data in a file.
+> - An inventory system demonstrating relationships between properties.
+> - Timers and cooldowns.
+> - A shopping cart system retrieving data from a database.
+> - A complete application stack (mobile/web + back end) for a specific Pokérole RPG campaign with two players.
 
 These examples are not intended to define or limit Meloc’s application scope. They are initial validation scenarios that will help identify limitations, refine the specification, and evaluate whether Meloc provides a meaningful advantage over traditional programming approaches.
 
-### Functionality Roadmap for v0.1.0 (MVP)
+### Functionality Roadmap
 
+#### 0.1.0 — Spec’s MVP
+
+- Concepts: module, interpreter.
+- Document format: NestedText.
 - Doctype.
-- Safe names.
-- Value types: assertion, number, text, list and none/some (?).
-- Value rules: count (lists/texts), max-value, is-natural, has-decimals (numbers), etc.
-- Formula expressions: logic (and/or/not/if/then/else), list constructors (list), property reads (.count), method calls with named arguments (.get(index: number)), and mutable reads and calls (//round, //slice(position: 1)).
-- Native properties: for numbers (.round, .as-text), texts (.trimmed, .as-list) and lists (.count).
-- Native methods: for numbers (.divide(by: number)), texts (.split(by: text)) and lists (.add(item: value)).
-- Data flow: output/inputs
-- State management: data/actions with set()
-- Calculations: derived formulas
-- Interpreter running on console, capable of validating modules and producing clear, predictable errors
+- Safe names and display names.
+- Module version.
+- Output.
+- Input properties.
+- Data structures.
+- Static properties.
+- Derived properties.
+- Calculation functions.
+- Value types: assertion, number, text, list, none/some (?) and structure reference.
+- Rules: count, max-value, has-decimals, etc.
+- Access rules: open and private.
+- Formulas:
+  - Logic operators: and, or, not, if- then-else blocks.
+  - Constructors: lists, structures.
+  - Native properties: count, round, as-text, etc.
+  - Native methods: divide, split, add, etc.
+  - It expressions: transform, accumulate, sort, etc.
+- Clear, predictable errors.
+- CLI suggestions.
 
-### Success Criteria
+#### 0.2.0 — State and Actions
 
-Meloc should demonstrate that software can be built and maintained with less ambiguity, fewer errors, and less effort through declarations.
+- Data properties.
+- Action functions.
+- Mutability calls (//).
 
-Its effectiveness should be evaluated through real use cases, considering human comprehension, correctness, verifiability, maintainability, and the effort required for both humans and AI agents to build and modify software.
+> **TO BE DELETED**
+>
+> - Formulas: property reads (.count), method calls with named arguments (.get(index: number)), and mutable reads and calls (//round, //slice(position: 1)).
+> - Native properties: for numbers (.round, .as-text), texts (.trimmed, .as-list) and lists (.count).
+> - Native methods: for numbers (.divide(by: number)), texts (.split(by: text)) and lists (.add(item: value)).
+> - State management: data/actions with set()
+> - Calculations: derived formulas
+> - Interpreter running on console, capable of validating modules and producing clear, predictable errors
 
 ## Spec Decisions Made
 
@@ -597,7 +632,7 @@ Leyenda:
 
 #### Implementaciones
 
-**Meloc**
+##### Meloc
 
 ```meloc
 doctype: meloc@0.1.0/module
@@ -653,7 +688,7 @@ structures:
         type: number
 ```
 
-**Gleam**
+##### Gleam
 
 ```gleam
 import gleam/dict
@@ -682,7 +717,7 @@ pub fn main() {
 }
 ```
 
-**Rust**
+##### Rust
 
 ```rust
 use std::collections::HashMap;
@@ -705,7 +740,7 @@ fn main() {
 }
 ```
 
-**Python**
+##### Python
 
 ```python
 income = 2000
@@ -851,7 +886,7 @@ Una vez alcanzada su versión estable, Meloc aspira a definir reglas explícitas
 
 #### Implementaciones
 
-**Meloc**
+##### Meloc
 
 ```meloc
 doctype: meloc@0.1.0/module
@@ -950,7 +985,7 @@ Notas:
 - `//` significa mutar la propiedad de la izquierda, y solo está permitido si la acción declara explícitamente que modificará esa propiedad.
 - Los índices o posiciones en Meloc parten de 1, en vez de empezar por 0
 
-**Gleam**
+##### Gleam
 
 ```gleam
 import gleam/list
@@ -1036,7 +1071,7 @@ pub fn main() {
 }
 ```
 
-**Rust**
+##### Rust
 
 ```rust
 #[derive(Clone, Copy, PartialEq)]
@@ -1085,7 +1120,7 @@ fn main() {
 }
 ```
 
-**Python**
+##### Python
 
 ```python
 from enum import Enum
@@ -1159,7 +1194,7 @@ print(get_winner().value)
 
 #### Implementaciones
 
-**Python**
+##### Python
 
 ```python
 from decimal import Decimal, ROUND_HALF_UP

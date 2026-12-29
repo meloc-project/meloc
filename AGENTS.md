@@ -142,49 +142,7 @@ The [GitHub repository](https://github.com/meloc-project/meloc/spec/index.md) is
 
 This section contains latest updates yet to be implemented there, so that agents can do it properly.
 
-### 1. (FIX) Project Description
-
-At #The-Meloc-Specification, we should describe the project as “a specification for building software through a data-oriented, declarative model” instead.
-
-### 2. (FIX) Principle Order
-
-At #The-Meloc-Specification, we shoud position security in third place, and simplicity in fifth place.
-
-### 3. (FIX) Fields Table
-
-At #4.-Module-Fields, we should remove `data`, `actions`, and `operations`. We should add `structures` too.
-
-### 4. (FIX) Static Example
-
-At #4.7-static, we should use the following example instead:
-
-```meloc
-static:
-  -
-    name: fruits
-    type: list(text)
-    value: list("Peach 🍑", "Apple 🍏", "Banana 🍌")
-```
-
-### 5. (FIX) Reorganize Field Sections
-
-We should remove section #4.8-data, #4.10-actions, and #4.11-operations. We should move #4.9-derived to 4.8 and move #4.12-selects to 4.9.
-
-### 6. (ADD) Structures Field Section
-
-It should be 4.10.
-
-### 7. (CHECK) Empty Text Equals None
-
-We should check that the document makes clear this fact: `"" = none` MUST resolve `yes` in Meloc.
-
-### 8. (CHECK) Equality by Value
-
-We should check that the document makes clear comparing two lists or two structures means comparing their values, not their references.
-
-### 9. (CHECK) Indexes Start by 1
-
-We should check that the document makes clear the first index in a list is always 1 in Meloc, not 0.
+_No pending changes._
 
 ## Benchmarks
 

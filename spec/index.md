@@ -319,7 +319,7 @@ The type is written `text`. It admits any UTF-8 sequence: `Hello, Meloc! 🍑`.
 
 Equality is literal: `"hello" = " hello "` resolves to `no`.
 
-The empty text equals `none`: `"" = none` MUST resolve to `yes`.
+The empty text equals `none`: `"" = none` MUST resolve to `yes`. Therefore, a `text` property MUST NOT hold `""`; a property that admits the empty text MUST be declared as `text?`.
 
 Rule fields:
 
@@ -340,9 +340,9 @@ Native properties and functions:
 - `count`: the number of characters.
 - `ends-with(text: text)`: whether the text ends with the exact given text (assertion).
 - `lowercase`: the text in lowercase.
-- `replace(occurrence: text, replacement: text, count?)`: replaces all occurrences, or at most `count`; `count=1` replaces only the first.
-- `replace-all(occurrence: text, replacement: text)`: replaces every occurrence.
-- `replace-first(occurrence: text, replacement: text)`: replaces only the first occurrence.
+- `replace(occurrence: text, replacement: text?, count?)`: replaces all occurrences, or at most `count`; `count=1` replaces only the first. An empty `replacement` removes the occurrences.
+- `replace-all(occurrence: text, replacement: text?)`: replaces every occurrence.
+- `replace-first(occurrence: text, replacement: text?)`: replaces only the first occurrence.
 - `spaces-collapsed`: collapses every run of whitespace into a single space.
 - `split(by: text)`: splits the text into a list of texts.
 - `starts-with(text: text)`: whether the text starts with the exact given text (assertion).

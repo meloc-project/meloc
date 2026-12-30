@@ -232,7 +232,7 @@ Declares named groups of typed properties. It is optional and MUST be a list of 
   - `name` (MUST): a safe name, unique within the structure.
   - `type` (MUST): a type expression (§5).
 
-A structure name MAY be used as a type expression (§5). A value of that type is built by calling the structure name as a constructor, either positionally, with one value per property in declaration order (`person("Ada", 36)`), or by name (`person(name: "Ada", age: 36)`), following the rules in §6.3. Its properties are read with the dot separator: `author.name`.
+A structure name MAY be used as a type expression (§5). A value of that type is built by calling the structure name as a constructor, either positionally, with one value per property in declaration order (`person("Ada", 36)`), or by name (`person(name: "Ada", age: 36)`), following the rules in §6.3. An optional property may be omitted, in which case its value is `none`: if `phone` is a `text?`, `contact(name: "Ada")` and `contact(name: "Ada", phone: none)` are equivalent. In positional syntax, only the last properties can be omitted. Its properties are read with the dot separator: `author.name`.
 
 Equality compares structures by value, never by reference: two values of the same structure are equal when all their properties are equal, so `person("Ada", 36) = person("Ada", 36)` resolves to `yes`.
 

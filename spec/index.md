@@ -519,9 +519,9 @@ Operations are resolved in this order, which parentheses can change:
 4. `and`
 5. `or`
 
-When `not` is followed by an equality or a comparison, parentheses are mandatory, because it could be read in two ways: `not a = b` is not valid, and it MUST be written as `(not a) = b` or `not (a = b)`.
+`not` only affects the value next to it: `not a = b` equals `(not a) = b`. This makes `not 1 = 2` invalid, because `1` is not an assertion. To deny a whole operation, parentheses are needed: `not (1 = 2)` resolves to `yes`.
 
-For the same reason, equalities MUST NOT be chained without parentheses: `a = b = c` is not valid. It can be written as `(a = b) = c`, or as `a = b and b = c` to check that all the values are equal.
+Equalities MUST NOT be chained without parentheses, because it is not clear what is being compared: `a = b = c` is not valid. It can be written as `(a = b) = c`, or as `a = b and b = c` to check that all the values are equal.
 
 `and` and `or` only calculate their right side when the left one does not decide the result: `no and 1.divide(0) = 1` resolves to `no`. The types of both sides are always checked (§6.8).
 
@@ -785,7 +785,7 @@ A formula cannot be read.
 | `syntax/unterminated-text` | A text literal has no closing quote. | `"hello` | — |
 | `syntax/unknown-escape` | A text has an escape sequence that does not exist. | `"a\tb"` | Sequence, available ones |
 | `syntax/invalid-interpolation` | An interpolation is empty, nested, or unclosed, or a brace is not escaped. | `"Hello, {}"` | Broken condition |
-| `syntax/ambiguous-operation` | An operation needs parentheses. | `not a = b`, `a = b = c` | Valid alternatives |
+| `syntax/ambiguous-operation` | An operation needs parentheses. | `a = b = c` | Valid alternatives |
 | `syntax/mixed-inputs` | A call mixes positional and named inputs. | `5.clamp(1, max: 3)` | — |
 
 ### `type`

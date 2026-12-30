@@ -166,11 +166,8 @@ Some decisions make Meloc less expressive on purpose to reduce ambiguity. We mus
 
 Decisions to test:
 
-- `""` equals `none`.
-- `list()` equals `none`.
 - `none` has no attributes or functions.
 - Optional values must be checked before use, and this is enforced during validation.
-- There is no `default-value`: a formula decides what to use when a value is missing.
 - Omitting an optional value equals providing `none`, in inputs, functions, and structures.
 - Rules only accept literal values, not formulas.
 - Declaration order is free in `static` and `derived`.
@@ -181,3 +178,13 @@ How to test them:
 - Measure correct results, valid modules at the first attempt, number of corrections, tokens used, and errors that go unnoticed.
 - Include tasks where empty values are common, such as a shopping cart that starts empty.
 - Define what counts as a positive result before running the tests.
+
+#### Tested: Empty and Default Values (30 December 2026)
+
+Decisions tested together: `""` and `list()` equal `none`, and there is no `default-value`.
+
+- **Result: neutral.** Claude Sonnet 5.6 and Claude Haiku 5.5 wrote 35 of 36 modules correctly at the first attempt, after reading only the specification. The only failure was not related to these decisions.
+- **It does not prove that the decisions help.** With almost no errors, there was nothing to compare, and there were only 9 runs per variant. The full test was not run for that reason.
+- **Possible cost:** with `""` and `list()` as `none`, both models wrote 11-12% more tokens. With so few runs, this is only a hint.
+- **Decision: keep them, by judgment and not by evidence.** There is a single way to write "empty", there are fewer rules to learn, and adding `default-value` later breaks no module. This is an exception to the rule above, because the result is neutral, not negative.
+- **Not tested:** large modules, successive changes over time, models from other providers, and human authors. The pricing engine is a good scenario to test them again.

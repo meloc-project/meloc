@@ -27,7 +27,7 @@ A Meloc module MUST be a valid [NestedText 3.9b1](https://nestedtext.org/) docum
 
 The following constraints apply:
 
-- Empty values and duplicated fields MUST NOT appear.
+- Empty values, including empty lists and dictionaries, and duplicated fields MUST NOT appear.
 - Comments start with `#`.
 - `doctype` MUST be the first field (see §4.1).
 - Field order is otherwise free.
@@ -128,7 +128,7 @@ Declares the data the module receives when executed. It is optional and MUST be 
 - `type` (MUST): a type expression (§5).
 - `rules` (MAY): the rules its value must meet. See §5.1.
 
-Input properties are read-only and have no `access` field. The interpreter provides their values when the module is executed. A non-optional input MUST receive a value. An optional input may be omitted, in which case its value is `none`: omitting it and providing `none` are equivalent.
+Input properties are read-only and have no `access` field. The interpreter provides their values when the module is executed. A non-optional input MUST receive a value, and no input can be provided more than once. An optional input may be omitted, in which case its value is `none`: omitting it and providing `none` are equivalent.
 
 Example:
 
@@ -244,6 +244,10 @@ Declares named groups of typed properties. It is optional and MUST be a list of 
   - `rules` (MAY): the rules its value must meet. See §5.1.
 
 A structure name MAY be used as a type expression (§5). A value of that type is built by calling the structure name as a constructor, either positionally, with one value per property in declaration order (`person("Ada", 36)`), or by name (`person(name: "Ada", age: 36)`), following the rules in §6.3. An optional property may be omitted, in which case its value is `none`: if `phone` is a `text?`, `contact(name: "Ada")` and `contact(name: "Ada", phone: none)` are equivalent. In positional syntax, only the last properties can be omitted. Its properties are read with the dot separator: `author.name`.
+
+A structure MUST NOT require another value of itself, either directly or through others, because no value of it could ever be built: a property of the structure `person` cannot have the type `person` or `list(person)`, but it can have `person?`, `list(person)?`, or `list(person?)`.
+
+A structure that is declared but not used is valid.
 
 Equality compares structures by value, never by reference: two values of the same structure are equal when all their properties are equal, so `person("Ada", 36) = person("Ada", 36)` resolves to `yes`.
 
@@ -413,14 +417,14 @@ Native properties and functions:
 
 - `add(item: T) → list(T)`: a copy with the item appended; the item must match the item type.
 - `as-list → list(T)`: a copy of the list itself.
-- `as-text → text`: joins the items without a separator, converting non-text items. The item type cannot be optional.
+- `as-text → text`: joins the items without a separator, converting non-text items. The items cannot be optional or contain structures, which have no `as-text`.
 - `count → number`: the number of items.
 - `count-filtered(it expression) → number`: the number of items that match the assertion, or `0` when none does.
 - `every(it expression) → assertion`: whether every item satisfies an assertion.
 - `filter(it expression) → list(T)?`: only the items that match the assertion, or `none` when none does. `filter(it = some)` also makes the item type non-optional (§6.8).
 - `get(index: number) → T`: the value at the given position.
 - `join(list: list(T)) → list(T)`: concatenates two lists.
-- `join-as-text(separator: text) → text`: joins the items using the separator, converting non-text items. The item type cannot be optional.
+- `join-as-text(separator: text) → text`: joins the items using the separator, converting non-text items. It has the same restrictions as `as-text`.
 - `replace(occurrence: T, replacement: T, count: number?) → list(T)`: a copy replacing all matches, or at most `count`; `count: 1` replaces only the first match.
 - `replace-all(occurrence: T, replacement: T) → list(T)`: a copy with every match replaced.
 - `reverse → list(T)`: a copy with the items in reverse order.
@@ -460,6 +464,8 @@ Text literals admit these escape sequences:
 - `\"`: a double quote.
 - `\\`: a backslash.
 - `\{` and `\}`: literal braces.
+
+Any other sequence that starts with a backslash, such as `\t`, is not valid.
 
 **Interpolation** inserts the result of a formula into a text literal by writing it between braces. `{x}` is equivalent to `x.as-text`, so it is only valid where `x.as-text` is:
 
@@ -568,6 +574,8 @@ No other condition narrows a type, even if it also guarantees that the value is 
 
 Type checking does not detect errors that depend on the values themselves, such as a division by zero, a list position that does not exist, a text that cannot be read as a number, or a value that does not meet a rule (§5.1). These are reported during execution.
 
+An interpreter MAY limit the size of the values it calculates, such as the items of a list or the digits of a number. It MUST declare those limits and reject the values that exceed them with an explicit error.
+
 ## 7. Access Control
 
 Access control distinguishes two points of view:
@@ -575,7 +583,7 @@ Access control distinguishes two points of view:
 - **Inside**: reading a property from the module's own properties.
 - **Outside**: reading a property from the interpreter or, in future versions, from another module that consumes it as a dependency.
 
-The `access` field MAY be present in most properties (input properties are the exception) and accepts:
+The `access` field MAY be present in static and derived properties and accepts:
 
 | Rule             | Read from outside |
 | ---------------- | ----------------- |

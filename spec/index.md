@@ -691,7 +691,7 @@ No other condition narrows a type, even if it also guarantees that the value is 
 
 Type checking does not detect errors that depend on the values themselves, such as a division by zero, a list position that does not exist, a text that cannot be read as a number, or a value that does not meet a rule (§5.1). These are reported during execution.
 
-An interpreter MAY limit the size of the values it calculates, such as the items of a list, the length of a text, or the digits of a number. It MUST declare those limits and reject the values that exceed them with an explicit error.
+An interpreter MAY limit the size of the values it calculates, such as the items of a list, the length of a text, the digits of a number, or the decimals with which a number is written. It MUST declare those limits and reject the values that exceed them with an explicit error.
 
 ## 7. Access Control
 
@@ -726,6 +726,16 @@ The interpreter executes a module in this order:
 2. Loads input properties (`inputs`).
 3. Loads and calculates derived properties (`derived`).
 4. Produces the output (`output`), if specified.
+
+### 8.1 Guarantees
+
+Every valid module has these guarantees, which come from the design of the language:
+
+- **It always ends.** There is no recursion, no property depends on itself (§6.7), and lists are finite. An execution may still be slow or exceed a limit of the interpreter (§6.8).
+- **It is isolated.** A formula can only use the data of its module. It cannot access files, the network, the clock, or random values.
+- **It is deterministic.** The same module with the same inputs always returns the same result.
+
+A new version of the specification MUST NOT remove any of these guarantees without declaring it as a breaking change.
 
 ## 9. Validation
 

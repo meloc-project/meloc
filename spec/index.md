@@ -265,7 +265,7 @@ A type expression is one of:
 
 When lists are nested, the deepest level MUST be a base type, a select, or a structure. Examples: `number`, `list(list(text))`, `number?`, `list(list(assertion?)?)?`.
 
-All values except the empty text `""` (§5.4) match `some`, the opposite of `none` (absence of value). A property MUST hold a `some` value unless its type is optional.
+All values match `some`, the opposite of `none` (absence of value). A property MUST hold a `some` value unless its type is optional.
 
 Rule fields constrain a property or an output beyond its type. They are declared as sibling fields of `type`, and the available rules depend on the type.
 
@@ -275,7 +275,7 @@ The type is written `assertion`. It admits only two values: `yes` and `no`. Equa
 
 Native properties:
 
-- `as-text`: converts the value into text (`no` → `"no"`).
+- `as-text → text`: converts the value into text (`no` → `"no"`).
 
 ### 5.3 Numbers
 
@@ -296,22 +296,22 @@ In 0.1.0, rule fields are specified but not enforced yet.
 
 Native properties and functions:
 
-- `absolute`: the absolute value.
-- `add(number: number)`: arithmetic addition.
-- `as-text`: the canonical Meloc number form as text.
-- `clamp(min: number, max: number)`: limits the value to an inclusive range; `min` cannot be greater than `max`.
-- `divide(by: number)`: exact division; division by zero is an error.
-- `is-even`: whether the number is even (assertion).
-- `is-odd`: whether the number is odd (assertion).
-- `modulo(by: number)`: remainder of the division; a zero divisor is an error.
-- `multiply(number: number)`: arithmetic multiplication.
-- `power(of: number)`: integer exponentiation; the exponent must be whole.
-- `root(degree: number)`: exact nth root; the degree must be a positive whole number, and a non-exact root is an error.
-- `round`: rounds to the nearest integer.
-- `round-down`: rounds down.
-- `round-to(decimal-places: number)`: rounds to the given number of decimal places, which must be whole.
-- `round-up`: rounds up.
-- `subtract(number: number)`: arithmetic subtraction.
+- `absolute → number`: the absolute value.
+- `add(number: number) → number`: arithmetic addition.
+- `as-text → text`: the canonical Meloc number form as text.
+- `clamp(min: number, max: number) → number`: limits the value to an inclusive range; `min` cannot be greater than `max`.
+- `divide(by: number) → number`: exact division; division by zero is an error.
+- `is-even → assertion`: whether the number is even.
+- `is-odd → assertion`: whether the number is odd.
+- `modulo(by: number) → number`: remainder of the division; a zero divisor is an error.
+- `multiply(number: number) → number`: arithmetic multiplication.
+- `power(of: number) → number`: integer exponentiation; the exponent must be whole.
+- `root(degree: number) → number`: exact nth root; the degree must be a positive whole number, and a non-exact root is an error.
+- `round → number`: rounds to the nearest integer.
+- `round-down → number`: rounds down.
+- `round-to(decimal-places: number) → number`: rounds to the given number of decimal places, which must be whole.
+- `round-up → number`: rounds up.
+- `subtract(number: number) → number`: arithmetic subtraction.
 
 ### 5.4 Texts
 
@@ -319,7 +319,7 @@ The type is written `text`. It admits any UTF-8 sequence: `Hello, Meloc! 🍑`.
 
 Equality is literal: `"hello" = " hello "` resolves to `no`.
 
-The empty text equals `none`: `"" = none` MUST resolve to `yes`. Therefore, a `text` property MUST NOT hold `""`; a property that admits the empty text MUST be declared as `text?`.
+The empty text is another way to write `none`: `""`, and any expression that would produce an empty text, MUST resolve to `none`. Therefore, `"" = none` resolves to `yes`, and only `text?` admits an empty text.
 
 Rule fields:
 
@@ -329,25 +329,24 @@ Rule fields:
 
 Native properties and functions:
 
-- `add(text: text)`: concatenates a text at the end.
-- `as-assertion`: reads a `yes`/`no` text as an assertion; any other text is an error.
-- `as-list`: the list of one-character texts.
-- `as-number`: reads the text as a number; invalid text is an error.
-- `as-presence`: reads a `none`/`some` text as a presence value; any other text is an error.
-- `as-text`: the text itself.
-- `capitalized`: uppercases the first letter and leaves the rest unchanged.
-- `contains(text: text)`: whether the text contains the exact given text (assertion).
-- `count`: the number of characters.
-- `ends-with(text: text)`: whether the text ends with the exact given text (assertion).
-- `lowercase`: the text in lowercase.
-- `replace(occurrence: text, replacement: text?, count?)`: replaces all occurrences, or at most `count`; `count: 1` replaces only the first. An empty `replacement` removes the occurrences.
-- `replace-all(occurrence: text, replacement: text?)`: replaces every occurrence.
-- `replace-first(occurrence: text, replacement: text?)`: replaces only the first occurrence.
-- `spaces-collapsed`: collapses every run of whitespace into a single space.
-- `split(by: text)`: splits the text into a list of texts.
-- `starts-with(text: text)`: whether the text starts with the exact given text (assertion).
-- `trimmed`: removes leading and trailing whitespace.
-- `uppercase`: the text in uppercase.
+- `add(text: text) → text`: concatenates a text at the end.
+- `as-assertion → assertion`: reads a `yes`/`no` text as an assertion; any other text is an error.
+- `as-list → list(text)`: the list of one-character texts.
+- `as-number → number`: reads the text as a number; invalid text is an error.
+- `as-text → text`: the text itself.
+- `capitalized → text`: uppercases the first letter and leaves the rest unchanged.
+- `contains(text: text) → assertion`: whether the text contains the exact given text.
+- `count → number`: the number of characters.
+- `ends-with(text: text) → assertion`: whether the text ends with the exact given text.
+- `lowercase → text`: the text in lowercase.
+- `replace(occurrence: text, replacement: text?, count: number?) → text?`: replaces all occurrences, or at most `count`; `count: 1` replaces only the first. An empty `replacement` removes the occurrences.
+- `replace-all(occurrence: text, replacement: text?) → text?`: replaces every occurrence.
+- `replace-first(occurrence: text, replacement: text?) → text?`: replaces only the first occurrence.
+- `spaces-collapsed → text`: collapses every run of whitespace into a single space.
+- `split(by: text) → list(text?)`: splits the text into a list of texts. A part may be empty.
+- `starts-with(text: text) → assertion`: whether the text starts with the exact given text.
+- `trimmed → text?`: removes leading and trailing whitespace.
+- `uppercase → text`: the text in uppercase.
 
 ### 5.5 Lists
 
@@ -365,22 +364,22 @@ Rule fields:
 
 Native properties and functions:
 
-- `add(item: value)`: a copy with the item appended; the item must match the item type.
-- `as-list`: a copy of the list itself.
-- `as-text`: joins the items without a separator, converting non-text items.
-- `count`: the number of items.
-- `every(it expression)`: whether every item satisfies an assertion (assertion).
-- `fill(value: value, count: number)`: a new list with the value repeated; the count must be a non-negative whole number.
-- `filter(it expression)`: only the items that match the assertion.
-- `get(index: number)`: the value at the given position.
-- `has-items`: whether the list contains items (assertion).
-- `join(list: list)`: concatenates two lists.
-- `join-as-text(separator: text)`: joins the items using the separator, converting non-text items.
-- `replace(occurrence: value, replacement: value, count?)`: a copy replacing all matches, or at most `count`; `count: 1` replaces only the first match.
-- `replace-all(occurrence: value, replacement: value)`: a copy with every match replaced.
-- `reverse`: a copy with the items in reverse order.
-- `set(index: number, value: value)`: a copy with the value at the given position replaced.
-- `transform(it expression)`: a list produced by transforming each item.
+- `add(item: T) → list(T)`: a copy with the item appended; the item must match the item type.
+- `as-list → list(T)`: a copy of the list itself.
+- `as-text → text?`: joins the items without a separator, converting non-text items. The item type cannot be optional.
+- `count → number`: the number of items.
+- `every(it expression) → assertion`: whether every item satisfies an assertion.
+- `fill(value: T, count: number) → list(T)`: a new list with the value repeated; the count must be a non-negative whole number.
+- `filter(it expression) → list(T)`: only the items that match the assertion. `filter(it = some)` returns a list without optional items (§6.8).
+- `get(index: number) → T`: the value at the given position.
+- `has-items → assertion`: whether the list contains items.
+- `join(list: list(T)) → list(T)`: concatenates two lists.
+- `join-as-text(separator: text) → text?`: joins the items using the separator, converting non-text items. The item type cannot be optional.
+- `replace(occurrence: T, replacement: T, count: number?) → list(T)`: a copy replacing all matches, or at most `count`; `count: 1` replaces only the first match.
+- `replace-all(occurrence: T, replacement: T) → list(T)`: a copy with every match replaced.
+- `reverse → list(T)`: a copy with the items in reverse order.
+- `set(index: number, value: T) → list(T)`: a copy with the value at the given position replaced.
+- `transform(it expression) → list(U)`: a list produced by transforming each item; `U` is the type of the it expression.
 
 ### 5.6 None, some, and optional types
 
@@ -390,7 +389,7 @@ Native properties and functions:
 
 The optional modifier may be used at any level of a type expression: `number?`, `list(list(assertion?)?)?`.
 
-`none` and `some` provide the native property `as-text`, which returns `"none"` and `"some"` respectively.
+`none` and `some` have no attributes or functions: using any of them is an error.
 
 ## 6. Formulas
 
@@ -423,6 +422,10 @@ Functions receive inputs between parentheses, separated by commas. Inputs may be
 
 Positional and named syntax MUST NOT be mixed in the same call. In named syntax, every input MUST be written as `name: value`, including assertions: `is-active: yes`. The former hyphen syntax (`-name value`) and tag syntax (`-name`) are not part of the language.
 
+Native attributes and functions are declared with a **signature**: `name(input: type) → type`. The type after the arrow is the type of the result. In list signatures, `T` is the item type.
+
+An input accepts `none` only when its type is optional: `"a".add("")` is not valid. A native function declares an optional input only when the absence of a value has a meaning of its own that cannot be expressed otherwise, such as `replacement` in `replace`. An optional input may be omitted.
+
 Attributes and functions never modify the original value; they always return a new one: `my-number.round` returns the rounded value and leaves `my-number` unchanged.
 
 ### 6.4 `it` expressions
@@ -444,6 +447,47 @@ Logic statements use the keywords `if`, `then`, and `else`. All three are mandat
 ### 6.7 Scope
 
 A formula can reference properties in its own scope and in enclosing scopes. It cannot see elements nested inside a sibling property: for example, a module formula cannot reference a structure's property by its bare name, only through a value of that structure, such as `author.name`. Each function call introduces a new scope, and nested `it` expressions shadow outer ones.
+
+### 6.8 Type checking
+
+The interpreter MUST determine the type of every formula during validation, without executing it, from the declared types and the signatures of the attributes and functions it uses. Both branches of a logic statement are checked. A formula is invalid when:
+
+- Its type does not match the type expected by its field.
+- An input receives a value of a different type.
+- An attribute or function is not provided by the type of the value.
+- An optional value is used where a non-optional one is required.
+
+A value of type `T` is valid where `T?` is expected, but not the other way around. The attributes and functions of `T` are not available on `T?`: if `name` is `text?`, `name.count` is invalid even when `name` holds a text during execution.
+
+#### Type narrowing
+
+Some conditions guarantee that an optional value is not `none`. **Type narrowing** is the rule that lets the interpreter treat that value as non-optional where the guarantee holds. The interpreter does not evaluate the condition during validation: it only recognizes its form. There are exactly two cases.
+
+**Logic statements.** When the condition is exactly `property = some`, and the property has type `T?`, it has type `T` inside `then`. Inside `else`, it is `none`. Given `name` of type `text?`:
+
+```meloc
+formula: if name = some then name.count else 0
+```
+
+`name.count` is valid because `then` is only reached when `name` holds a text. Without the condition, `name.count` is invalid.
+
+**Filters.** When the it expression is exactly `it = some`, `filter` returns a `list(T)` from a `list(T?)`, because no `none` item can remain. Given `names` of type `list(text?)`:
+
+```meloc
+formula: names.filter(it = some).transform(it.count)
+```
+
+`it.count` is valid because every remaining item is a `text`. Without the filter, `names.transform(it.count)` is invalid.
+
+No other condition narrows a type, even if it also guarantees that the value is not `none`:
+
+- `if name != none then name.count else 0` is invalid: the condition is not `name = some`.
+- `if name = some and is-active then name.count else 0` is invalid: the condition contains something else. Nested logic statements can be used instead.
+- `if title.trimmed = some then title.trimmed.count else 0`, with `title` of type `text`, is invalid: `title.trimmed` is not a property. It can be declared as a derived property first.
+
+#### Execution errors
+
+Type checking does not detect errors that depend on the values themselves, such as a division by zero, a list position that does not exist, or a text that cannot be read as a number. These are reported during execution.
 
 ## 7. Access Control
 
@@ -490,6 +534,7 @@ A module is valid if:
 - It has a valid `name` field.
 - When hosted in a file system, its file name matches the `name` field.
 - The rest of the fields, if present, are valid.
+- All its formulas are correctly typed (§6.8).
 
 The interpreter MUST NOT execute an invalid module. Errors MUST be explicit and deterministic, and SHOULD identify the offending field and cause. Errors may come from the document format, a field, a type expression, a formula, or the execution itself.
 
@@ -517,12 +562,13 @@ Version 0.1.0 is the first MVP of Meloc. It aims to demonstrate that software ca
 - Value rules for counts, numeric ranges, and natural numbers.
 - Formula expressions: logic, list constructors, property reads, and method calls with named arguments.
 - Native properties: numbers (`.round`, `.as-text`), texts (`.trimmed`, `.as-list`), and lists (`.count`).
-- Native methods: numbers (`.divide(by: number)`), texts (`.split(by: text)`), and lists (`.add(item: value)`).
+- Native methods: numbers (`.divide(by: number)`), texts (`.split(by: text)`), and lists (`.add(item: T)`).
 - Data flow: `output` and `inputs`.
 - Calculations: `derived` formulas.
+- Type checking of every formula during validation.
 - A console interpreter that validates modules and produces clear, predictable errors.
 
-Not every capability described in this document is implemented yet. In particular, rule fields are still pending in the 0.1.0 interpreter. Anything the interpreter cannot execute MUST be rejected with an explicit error instead of failing silently.
+Not every capability described in this document is implemented yet. In particular, rule fields, the treatment of the empty text as `none`, and type checking during validation are still pending in the 0.1.0 interpreter. Anything the interpreter cannot execute MUST be rejected with an explicit error instead of failing silently.
 
 ## Appendix A. Minimal Module
 

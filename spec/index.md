@@ -633,7 +633,7 @@ Version 0.1.0 is the first MVP of Meloc. It aims to demonstrate that software ca
 - Type checking of every formula during validation.
 - A console interpreter that validates modules and produces clear, predictable errors.
 
-Not every capability described in this document is implemented yet. In particular, selects, `display-name`, `version`, and `access` in derived properties are still pending in the 0.1.0 interpreter. Anything the interpreter cannot execute MUST be rejected with an explicit error instead of failing silently.
+Not every capability described in this document is implemented yet. In particular, selects are still pending in the 0.1.0 interpreter. Anything the interpreter cannot execute MUST be rejected with an explicit error instead of failing silently.
 
 ## Appendix A. Minimal Module
 

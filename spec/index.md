@@ -344,13 +344,13 @@ Native properties and functions:
 - `divide(by: number) → number`: exact division; division by zero is an error.
 - `is-even → assertion`: whether the number is even.
 - `is-odd → assertion`: whether the number is odd.
-- `modulo(by: number) → number`: remainder of the division; a zero divisor is an error.
+- `modulo(by: number) → number`: remainder of the division, with the sign of the divisor: `(-7).modulo(3)` returns `2`. A zero divisor is an error.
 - `multiply(number: number) → number`: arithmetic multiplication.
-- `power(of: number) → number`: integer exponentiation; the exponent must be whole.
+- `power(of: number) → number`: integer exponentiation; the exponent must be whole. `0.power(0)` returns `1`.
 - `root(degree: number) → number`: exact nth root; the degree must be a positive whole number, and a non-exact root is an error.
-- `round → number`: rounds to the nearest integer.
+- `round → number`: rounds to the nearest integer. Ties move away from zero: `2.5` returns `3` and `-2.5` returns `-3`.
 - `round-down → number`: rounds down.
-- `round-to(decimal-places: number) → number`: rounds to the given number of decimal places, which must be whole.
+- `round-to(decimal-places: number) → number`: rounds to the given number of decimal places, which must be whole. Ties are resolved as in `round`.
 - `round-up → number`: rounds up.
 - `subtract(number: number) → number`: arithmetic subtraction.
 - `with-thousand-separators → text`: the canonical Meloc number form with the digits of its integer part in groups of three, separated by a space: `-1234567.891` returns `"-1 234 567.891"`. The sign and the decimals do not change.
@@ -360,6 +360,8 @@ Native properties and functions:
 The type is written `text`. It admits any UTF-8 sequence: `Hello, Meloc! 🍑`.
 
 Equality is literal: `"hello" = " hello "` resolves to `no`.
+
+A **character** is what a person sees as one, even when it is encoded as several code points: `"👨‍👩‍👧".count` returns `1`. Formally, it is an extended grapheme cluster, as defined in [UAX #29](https://www.unicode.org/reports/tr29/).
 
 The empty text is another way to write `none`: `""`, and any expression that would produce an empty text, MUST resolve to `none`. Therefore, `"" = none` resolves to `yes`, and only `text?` admits an empty text.
 
@@ -376,14 +378,14 @@ Native properties and functions:
 - `add(text: text) → text`: concatenates a text at the end.
 - `as-assertion → assertion`: reads a `yes`/`no` text as an assertion; any other text is an error.
 - `as-list → list(text)`: the list of one-character texts.
-- `as-number → number`: reads the text as a number; invalid text is an error.
+- `as-number → number`: reads the text as a number; invalid text, including any whitespace, is an error.
 - `as-text → text`: the text itself.
 - `capitalized → text`: uppercases the first letter and leaves the rest unchanged.
 - `contains(text: text) → assertion`: whether the text contains the exact given text.
 - `count → number`: the number of characters.
 - `ends-with(text: text) → assertion`: whether the text ends with the exact given text.
 - `lowercase → text`: the text in lowercase.
-- `replace(occurrence: text, replacement: text?, count: number?) → text?`: replaces all occurrences, or at most `count`; `count: 1` replaces only the first. An empty `replacement` removes the occurrences.
+- `replace(occurrence: text, replacement: text?, count: number?) → text?`: replaces all occurrences, or at most `count`; `count: 1` replaces only the first. `count` MUST be a whole number greater than or equal to 1. An empty `replacement` removes the occurrences.
 - `replace-all(occurrence: text, replacement: text?) → text?`: replaces every occurrence.
 - `replace-first(occurrence: text, replacement: text?) → text?`: replaces only the first occurrence.
 - `spaces-collapsed → text`: collapses every run of whitespace into a single space.
@@ -425,7 +427,7 @@ Native properties and functions:
 - `get(index: number) → T`: the value at the given position.
 - `join(list: list(T)) → list(T)`: concatenates two lists.
 - `join-as-text(separator: text) → text`: joins the items using the separator, converting non-text items. It has the same restrictions as `as-text`.
-- `replace(occurrence: T, replacement: T, count: number?) → list(T)`: a copy replacing all matches, or at most `count`; `count: 1` replaces only the first match.
+- `replace(occurrence: T, replacement: T, count: number?) → list(T)`: a copy replacing all matches, or at most `count`; `count: 1` replaces only the first match. `count` MUST be a whole number greater than or equal to 1.
 - `replace-all(occurrence: T, replacement: T) → list(T)`: a copy with every match replaced.
 - `reverse → list(T)`: a copy with the items in reverse order.
 - `set(index: number, value: T) → list(T)`: a copy with the value at the given position replaced.
@@ -484,7 +486,7 @@ A bare safe name references a property in scope. Property names are resolved bef
 
 Attributes and functions are accessed with the dot separator (`.`): `some-list.count`.
 
-Functions receive inputs between parentheses, separated by commas. Inputs may be passed positionally or by name:
+Functions receive inputs between parentheses, separated by commas. Attributes have no inputs and MUST NOT be followed by parentheses: `1.round()` is not valid. Inputs may be passed positionally or by name:
 
 - Positional: `fruits.set(1, "Peach")`
 - Named: `fruits.set(index: 1, value: "Peach")`
@@ -508,6 +510,20 @@ Nesting is possible, but each function call introduces its own `it`. Nested expr
 - **Logic**: `and`, `or`, `not`. They only work with assertions.
 - **Equality**: `=`, `!=`. They work with any value, including `none` and `some`.
 - **Comparison**: `>`, `>=`, `<=`, `<`. They only work with numbers.
+
+Operations are resolved in this order, which parentheses can change:
+
+1. `not`
+2. `>`, `>=`, `<=`, `<`
+3. `=`, `!=`
+4. `and`
+5. `or`
+
+When `not` is followed by an equality or a comparison, parentheses are mandatory, because it could be read in two ways: `not a = b` is not valid, and it MUST be written as `(not a) = b` or `not (a = b)`.
+
+For the same reason, equalities MUST NOT be chained without parentheses: `a = b = c` is not valid. It can be written as `(a = b) = c`, or as `a = b and b = c` to check that all the values are equal.
+
+`and` and `or` only calculate their right side when the left one does not decide the result: `no and 1.divide(0) = 1` resolves to `no`. The types of both sides are always checked (§6.8).
 
 ### 6.6 Logic statements
 

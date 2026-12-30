@@ -556,7 +556,13 @@ A value of type `T` is valid where `T?` is expected, but not the other way aroun
 
 Some conditions guarantee that an optional value is not `none`. **Type narrowing** is the rule that lets the interpreter treat that value as non-optional where the guarantee holds. The interpreter does not evaluate the condition during validation: it only recognizes its form.
 
-The only form that narrows a type is `property = some`, alone or joined with other conditions by `and`. `it` counts as a property inside an it expression. There are three cases.
+The only form that narrows a type is `property = some`, alone or joined with other conditions by `and`. The property can be:
+
+- A property of the module, such as `name`.
+- `it`, inside an it expression.
+- A property of a structure read from one of the above, such as `author.phone` or `it.note`. Each optional level has to be checked before reading the next one: `it.owner = some and it.owner.phone = some`.
+
+There are three cases.
 
 **Logic statements.** When the condition checks a property of type `T?`, the property has type `T` inside `then`. Given `name` of type `text?`:
 
@@ -565,6 +571,12 @@ formula: if name = some then name.count else 0
 ```
 
 `name.count` is valid because `then` is only reached when `name` holds a text. Without the condition, `name.count` is invalid. Inside `else`, `name` is `none` when the condition is exactly `name = some`. When there are more conditions it keeps its type `text?`, because any of them may be the one that failed.
+
+The same applies to the properties of a structure. Given `items` of type `list(item)`, where `item` has a `name` of type `text` and a `note` of type `text?`:
+
+```meloc
+formula: items.transform(if it.note = some then "{it.name} ({it.note})" else it.name)
+```
 
 **The right side of `and`.** The property also has type `T` in the conditions to the right of the check, because they are only calculated when it resolves to `yes` (§6.5). Given `limit` of type `number?`:
 
@@ -588,7 +600,7 @@ derived:
     formula: if known-names = some then known-names.transform(it.count) else none
 ```
 
-`it.count` is valid because every remaining item is a `text`. Without the filter, `names.transform(it.count)` is invalid. When only the number of matches is needed, `names.count-filtered(it = some)` returns it directly.
+`it.count` is valid because every remaining item is a `text`. Without the filter, `names.transform(it.count)` is invalid. When only the number of matches is needed, `names.count-filtered(it = some)` returns it directly. Checking a property of `it` does not change the type of the items: `items.filter(it.note = some)` still returns items whose `note` is a `text?`.
 
 No other condition narrows a type, even if it also guarantees that the value is not `none`:
 

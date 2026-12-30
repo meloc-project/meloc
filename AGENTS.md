@@ -142,7 +142,7 @@ The [GitHub repository](https://github.com/meloc-project/meloc/spec/index.md) is
 
 This section contains latest updates yet to be implemented there, so that agents can do it properly.
 
-_No pending changes._
+- [ ] **Document the errors.** Add a well-documented list of the errors that the interpreter must return in each case. §9 only requires them to be explicit and deterministic.
 
 ### Important Reminders
 

@@ -1,7 +1,7 @@
 # The Meloc Specification
 
 - **Specification version**: 0.1.0 (MVP, in development)
-- **Last update**: 29 December 2026
+- **Last update**: 30 December 2026
 
 Meloc is a specification for building software through a data-oriented, declarative model. It defines a minimal, human-readable schema for creating complete, self-contained, and portable software modules that humans and AI agents can understand, verify, and maintain.
 
@@ -350,7 +350,12 @@ Native properties and functions:
 
 ### 5.5 Lists
 
-The type is written `list(T)`, where `T` is the item type. All items MUST have the same type. Literals are written `list(...)`: `list(yes, no)`, `list(5, -3, 8.75)`.
+The type is written `list(T)`, where `T` is the item type. All items MUST have the same type. Lists are built with two constructors:
+
+- `list(...)`: a list with the given items, such as `list(yes, no)` or `list(5, -3, 8.75)`.
+- `repeated-list(value: T, count: number) → list(T)`: a list with the same value repeated, such as `repeated-list(none, 9)`. `count` MUST be a whole number greater than or equal to 1.
+
+The empty list is another way to write `none`: `list()`, and any expression that would produce an empty list, MUST resolve to `none`. Therefore, `list() = none` resolves to `yes`, a `list(T)` always has at least one item, and only `list(T)?` admits an empty list. To check whether a list has items, compare it with `some`.
 
 Equality compares lists by value, never by reference: two lists are equal when they have the same number of items and each item equals the one at the same position, so `list(1, 2) = list(1, 2)` resolves to `yes`.
 
@@ -366,15 +371,14 @@ Native properties and functions:
 
 - `add(item: T) → list(T)`: a copy with the item appended; the item must match the item type.
 - `as-list → list(T)`: a copy of the list itself.
-- `as-text → text?`: joins the items without a separator, converting non-text items. The item type cannot be optional.
+- `as-text → text`: joins the items without a separator, converting non-text items. The item type cannot be optional.
 - `count → number`: the number of items.
+- `count-filtered(it expression) → number`: the number of items that match the assertion, or `0` when none does.
 - `every(it expression) → assertion`: whether every item satisfies an assertion.
-- `fill(value: T, count: number) → list(T)`: a new list with the value repeated; the count must be a non-negative whole number.
-- `filter(it expression) → list(T)`: only the items that match the assertion. `filter(it = some)` returns a list without optional items (§6.8).
+- `filter(it expression) → list(T)?`: only the items that match the assertion, or `none` when none does. `filter(it = some)` also makes the item type non-optional (§6.8).
 - `get(index: number) → T`: the value at the given position.
-- `has-items → assertion`: whether the list contains items.
 - `join(list: list(T)) → list(T)`: concatenates two lists.
-- `join-as-text(separator: text) → text?`: joins the items using the separator, converting non-text items. The item type cannot be optional.
+- `join-as-text(separator: text) → text`: joins the items using the separator, converting non-text items. The item type cannot be optional.
 - `replace(occurrence: T, replacement: T, count: number?) → list(T)`: a copy replacing all matches, or at most `count`; `count: 1` replaces only the first match.
 - `replace-all(occurrence: T, replacement: T) → list(T)`: a copy with every match replaced.
 - `reverse → list(T)`: a copy with the items in reverse order.
@@ -471,13 +475,21 @@ formula: if name = some then name.count else 0
 
 `name.count` is valid because `then` is only reached when `name` holds a text. Without the condition, `name.count` is invalid.
 
-**Filters.** When the it expression is exactly `it = some`, `filter` returns a `list(T)` from a `list(T?)`, because no `none` item can remain. Given `names` of type `list(text?)`:
+**Filters.** When the it expression is exactly `it = some`, `filter` returns a `list(T)?` from a `list(T?)`: no `none` item can remain, although the list itself may be `none` when no item matches. Given `names` of type `list(text?)`:
 
 ```meloc
-formula: names.filter(it = some).transform(it.count)
+derived:
+  -
+    name: known-names
+    type: list(text)?
+    formula: names.filter(it = some)
+  -
+    name: lengths
+    type: list(number)?
+    formula: if known-names = some then known-names.transform(it.count) else none
 ```
 
-`it.count` is valid because every remaining item is a `text`. Without the filter, `names.transform(it.count)` is invalid.
+`it.count` is valid because every remaining item is a `text`. Without the filter, `names.transform(it.count)` is invalid. When only the number of matches is needed, `names.count-filtered(it = some)` returns it directly.
 
 No other condition narrows a type, even if it also guarantees that the value is not `none`:
 
@@ -568,7 +580,7 @@ Version 0.1.0 is the first MVP of Meloc. It aims to demonstrate that software ca
 - Type checking of every formula during validation.
 - A console interpreter that validates modules and produces clear, predictable errors.
 
-Not every capability described in this document is implemented yet. In particular, rule fields, the treatment of the empty text as `none`, and type checking during validation are still pending in the 0.1.0 interpreter. Anything the interpreter cannot execute MUST be rejected with an explicit error instead of failing silently.
+Not every capability described in this document is implemented yet. In particular, rule fields and selects are still pending in the 0.1.0 interpreter. Anything the interpreter cannot execute MUST be rejected with an explicit error instead of failing silently.
 
 ## Appendix A. Minimal Module
 

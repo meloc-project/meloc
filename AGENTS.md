@@ -155,3 +155,21 @@ We will compare Meloc, Gleam, Rust and Python implementations.
 | 3. Pricing engine    | Rules that change over time  | -     | -     | -    | -      |                                                                                                                                                                                                               |
 | 4. Shopping cart     | Integration and validation   | -     | -     | -    | -      |                                                                                                                                                                                                               |
 | 5. RPG duel          | Composition and dependencies | -     | -     | -    | -      |                                                                                                                                                                                                               |
+
+### Pending Hypothesis: Less Ambiguity Helps AI Agents
+
+Some decisions make Meloc less expressive on purpose to reduce ambiguity. We must test exhaustively whether they benefit agentic development. **If the results are not positive, these decisions should not be kept.**
+
+Decisions to test:
+
+- `""` equals `none`.
+- `list()` equals `none`.
+- `none` has no attributes or functions.
+- Optional values must be checked before use, and this is enforced during validation.
+
+How to test them:
+
+- Compare Meloc with and without each decision, using the same tasks, agents, and prompts. Comparing Meloc only with other languages does not isolate the effect of a decision.
+- Measure correct results, valid modules at the first attempt, number of corrections, tokens used, and errors that go unnoticed.
+- Include tasks where empty values are common, such as a shopping cart that starts empty.
+- Define what counts as a positive result before running the tests.

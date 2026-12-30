@@ -30,7 +30,7 @@ derived:
   -
     name: turn
     type: number
-    formula: board.filter(it = some).count.add(1)
+    formula: board.count-filtered(it = some).add(1)
 
 selects:
   -
@@ -55,7 +55,7 @@ data:
   -
     name: board
     type: list(player?)
-    initial-value: list().fill(none, 9)
+    initial-value: repeated-list(none, 9)
 
 actions:
   -

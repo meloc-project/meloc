@@ -118,7 +118,7 @@ These examples are not intended to define or limit Meloc’s application scope. 
 - Static properties.
 - Derived properties.
 - Value types: assertion, number, text, list, none/some (?) and structure reference.
-- Rules: count, max-value, has-decimals, etc.
+- Rules: count, max-value, is-integer, etc.
 - Access rules: open and private.
 - Formulas:
   - Logic operators: and, or, not, if- then-else blocks.
@@ -143,6 +143,10 @@ The [GitHub repository](https://github.com/meloc-project/meloc/spec/index.md) is
 This section contains latest updates yet to be implemented there, so that agents can do it properly.
 
 _No pending changes._
+
+### Important Reminders
+
+- **Adding a native property or function to structures is a breaking change.** Its name becomes reserved, so any module with a structure property of that name stops being valid (§4.10). It requires a new major version, or a new minor version while the specification is below 1.0.
 
 ## Benchmarks
 

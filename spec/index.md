@@ -126,6 +126,7 @@ Declares the data the module receives when executed. It is optional and MUST be 
 
 - `name` (MUST): a safe name, unique within the module and among the other inputs.
 - `type` (MUST): a type expression (§5).
+- `rules` (MAY): the rules its value must meet. See §5.1.
 
 Input properties are read-only and have no `access` field. The interpreter provides their values when the module is executed. A non-optional input MUST receive a value. An optional input may be omitted, in which case its value is `none`: omitting it and providing `none` are equivalent.
 
@@ -153,6 +154,7 @@ derived:
 Declares the value the module returns after execution. It is optional and MUST be a dictionary with:
 
 - `type` (MUST): a type expression.
+- `rules` (MAY): the rules its value must meet. See §5.1.
 - `formula` (MUST): a formula expression that resolves the returned value.
 
 Example:
@@ -169,6 +171,7 @@ Declares immutable properties loaded at the beginning of the execution. It is op
 
 - `name` (MUST): a safe name, unique among the module properties.
 - `type` (MUST): a type expression.
+- `rules` (MAY): the rules its value must meet. See §5.1.
 - `access` (MAY): `open` (default) or `private`. See §7.
 - `value` (MUST): a formula expression.
 
@@ -188,6 +191,7 @@ Declares properties calculated from other properties. It is optional and MUST be
 
 - `name` (MUST): a safe name, unique among the module properties.
 - `type` (MUST): a type expression.
+- `rules` (MAY): the rules its value must meet. See §5.1.
 - `access` (MAY): `open` (default) or `private`. See §7.
 - `formula` (MUST): a formula expression.
 
@@ -231,6 +235,7 @@ Declares named groups of typed properties. It is optional and MUST be a list of 
 - `properties` (MUST): a non-empty list of properties. Each one is a dictionary with:
   - `name` (MUST): a safe name, unique within the structure. It MUST NOT be the name of a native property or function of structures, which are listed below.
   - `type` (MUST): a type expression (§5).
+  - `rules` (MAY): the rules its value must meet. See §5.1.
 
 A structure name MAY be used as a type expression (§5). A value of that type is built by calling the structure name as a constructor, either positionally, with one value per property in declaration order (`person("Ada", 36)`), or by name (`person(name: "Ada", age: 36)`), following the rules in §6.3. An optional property may be omitted, in which case its value is `none`: if `phone` is a `text?`, `contact(name: "Ada")` and `contact(name: "Ada", phone: none)` are equivalent. In positional syntax, only the last properties can be omitted. Its properties are read with the dot separator: `author.name`.
 
@@ -279,7 +284,24 @@ When lists are nested, the deepest level MUST be a base type, a select, or a str
 
 All values match `some`, the opposite of `none` (absence of value). A property MUST hold a `some` value unless its type is optional.
 
-Rule fields constrain a property or an output beyond its type. They are declared as sibling fields of `type`, and the available rules depend on the type.
+**Rules** constrain the value of a property or an output beyond its type. They are declared in the field `rules`, a non-empty dictionary, and the available rules depend on the type:
+
+```meloc
+inputs:
+  -
+    name: position
+    type: number
+    rules:
+      is-integer: yes
+      min-value: 1
+      max-value: 9
+```
+
+- The value of a rule MUST be a literal, such as `yes` or `9`. Other formulas are not valid.
+- Rules do not apply to `none`: an optional value only has to meet them when it is `some`.
+- The rules of a list apply to the list itself, not to its items.
+- Rules that cannot be met together, such as a `min-value` greater than `max-value`, make the module invalid.
+- A value that does not meet a rule is an error.
 
 ### 5.2 Assertions
 
@@ -297,14 +319,11 @@ Numbers are exact rationals: arithmetic never rounds implicitly, and `1.divide(3
 
 Equality is performed in the most natural sense: `5.00 = 5` resolves to `yes`.
 
-Rule fields:
+Rules:
 
-- `is-integer`: the number cannot have decimals. It is not compatible with `is-natural`.
-- `is-natural`: the number cannot have decimals and MUST be greater than or equal to 1. It is not compatible with `is-integer`.
+- `is-integer`: `yes` if the number cannot have decimals. In that case, `max-value` and `min-value` MUST be whole numbers.
 - `max-value`: the maximum allowed value.
 - `min-value`: the minimum allowed value.
-
-In 0.1.0, rule fields are specified but not enforced yet.
 
 Native properties and functions:
 
@@ -334,11 +353,13 @@ Equality is literal: `"hello" = " hello "` resolves to `no`.
 
 The empty text is another way to write `none`: `""`, and any expression that would produce an empty text, MUST resolve to `none`. Therefore, `"" = none` resolves to `yes`, and only `text?` admits an empty text.
 
-Rule fields:
+Rules:
 
-- `count`: the fixed length in characters. It is not compatible with optional values (`text?`), `min-count`, or `max-count`.
+- `count`: the fixed length in characters. It is not compatible with `min-count` or `max-count`.
 - `max-count`: the maximum length in characters.
 - `min-count`: the minimum length in characters.
+
+Their values MUST be whole numbers greater than or equal to 1.
 
 Native properties and functions:
 
@@ -374,11 +395,13 @@ Equality compares lists by value, never by reference: two lists are equal when t
 
 Indices are whole numbers and 1-based: the first position is always `1`. `get` and `set` require an existing position.
 
-Rule fields:
+Rules:
 
-- `count`: the fixed length in items. It is not compatible with optional values (`list?`), `min-count`, or `max-count`.
+- `count`: the fixed length in items. It is not compatible with `min-count` or `max-count`.
 - `max-count`: the maximum length in items.
 - `min-count`: the minimum length in items.
+
+Their values MUST be whole numbers greater than or equal to 1.
 
 Native properties and functions:
 
@@ -529,7 +552,7 @@ No other condition narrows a type, even if it also guarantees that the value is 
 
 #### Execution errors
 
-Type checking does not detect errors that depend on the values themselves, such as a division by zero, a list position that does not exist, or a text that cannot be read as a number. These are reported during execution.
+Type checking does not detect errors that depend on the values themselves, such as a division by zero, a list position that does not exist, a text that cannot be read as a number, or a value that does not meet a rule (§5.1). These are reported during execution.
 
 ## 7. Access Control
 
@@ -601,7 +624,7 @@ Version 0.1.0 is the first MVP of Meloc. It aims to demonstrate that software ca
 
 - Doctype and safe names.
 - Value types: assertion, number, text, list, and none/some (`?`).
-- Value rules for counts, numeric ranges, and natural numbers.
+- Value rules for counts, numeric ranges, and whole numbers.
 - Formula expressions: logic, text interpolation, list constructors, property reads, and method calls with named arguments.
 - Native properties: numbers (`.round`, `.as-text`), texts (`.trimmed`, `.as-list`), and lists (`.count`).
 - Native methods: numbers (`.divide(by: number)`), texts (`.split(by: text)`), and lists (`.add(item: T)`).
@@ -610,7 +633,7 @@ Version 0.1.0 is the first MVP of Meloc. It aims to demonstrate that software ca
 - Type checking of every formula during validation.
 - A console interpreter that validates modules and produces clear, predictable errors.
 
-Not every capability described in this document is implemented yet. In particular, rule fields and selects are still pending in the 0.1.0 interpreter. Anything the interpreter cannot execute MUST be rejected with an explicit error instead of failing silently.
+Not every capability described in this document is implemented yet. In particular, selects, `display-name`, `version`, and `access` in derived properties are still pending in the 0.1.0 interpreter. Anything the interpreter cannot execute MUST be rejected with an explicit error instead of failing silently.
 
 ## Appendix A. Minimal Module
 

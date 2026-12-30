@@ -78,6 +78,7 @@ actions:
         name: position
         type: number
         rules:
+          is-integer: yes
           min-value: 1
           max-value: 9
     preconditions:

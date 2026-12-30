@@ -4,17 +4,22 @@ name: hello-person
 output:
   type: text
   formula:
-    > "Hello, {person.name}! You are ".add(
-    >   person.age.as-text.with-thousand-separators
+    > "Hello, {greeted.name}! You are ".add(
+    >   greeted.age.as-text.with-thousand-separators
     > ).add(
     >   " years old."
     > )
 
+derived:
+  -
+    name: greeted
+    type: person
+    formula: if person = some then person else person("world", 4500000000)
+
 inputs:
   -
     name: person
-    type: person
-    default-value: person("world", 4500000000)
+    type: person?
 
 structures:
   -

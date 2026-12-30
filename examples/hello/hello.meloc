@@ -3,10 +3,9 @@ name: hello
 
 output:
     type: text
-    formula: "Hello, {name}!"
+    formula: if name = some then "Hello, {name}!" else "Hello, world!"
 
 inputs:
     -
         name: name
         type: text?
-        default-value: "world"

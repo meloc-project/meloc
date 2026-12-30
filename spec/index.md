@@ -126,9 +126,8 @@ Declares the data the module receives when executed. It is optional and MUST be 
 
 - `name` (MUST): a safe name, unique within the module and among the other inputs.
 - `type` (MUST): a type expression (§5).
-- `default-value` (conditional): a formula expression. It MUST NOT appear unless the type is optional, and it MUST appear when the type is optional.
 
-Input properties are read-only and have no `access` field. The interpreter provides their values when the module is executed; when an optional input receives no value, `default-value` is used.
+Input properties are read-only and have no `access` field. The interpreter provides their values when the module is executed. A non-optional input MUST receive a value. An optional input may be omitted, in which case its value is `none`: omitting it and providing `none` are equivalent.
 
 Example:
 
@@ -137,7 +136,16 @@ inputs:
   -
     name: person
     type: text?
-    default-value: "world"
+```
+
+There is no field for default values: a formula decides what to use when the value is `none`. When several formulas need the result, it should be declared once as a derived property (§4.8):
+
+```meloc
+derived:
+  -
+    name: greeted
+    type: text
+    formula: if person = some then person else "world"
 ```
 
 ### 4.6 `output`
@@ -397,7 +405,7 @@ The optional modifier may be used at any level of a type expression: `number?`, 
 
 ## 6. Formulas
 
-A **formula** is an expression used in fields such as `formula`, `default-value`, and `value`. It may:
+A **formula** is an expression used in fields such as `formula` and `value`. It may:
 
 - Use values of any type, including `none` and `some`.
 - Reference other properties in scope.
@@ -410,6 +418,22 @@ A formula MUST NOT return a value that does not fulfill the property's type and 
 ### 6.1 Text literals
 
 In NestedText, quotes are part of the scalar. Therefore `formula: "my-value.some-attribute"` is a text, while `formula: my-value.some-attribute` is a property read. The former `expr` keyword is not part of the language.
+
+Text literals admit these escape sequences:
+
+- `\n`: a new line.
+- `\"`: a double quote.
+- `\\`: a backslash.
+- `\{` and `\}`: literal braces.
+
+**Interpolation** inserts the result of a formula into a text literal by writing it between braces. `{x}` is equivalent to `x.as-text`, so it is only valid where `x.as-text` is:
+
+- `"You are {age} years old."`, where `age` is a `number`: valid.
+- `"Fruits: {fruits}"`, where `fruits` is a `list(text)`: valid; it joins the items, as `fruits.as-text` does.
+- `"Hello, {name}!"`, where `name` is a `text?`: not valid, because `none` has no attributes. `if name = some then "Hello, {name}!" else "Hello!"` is valid (§6.8).
+- `"By {author}"`, where `author` is a structure: not valid, because structures have no `as-text`. `"By {author.name}"` is valid.
+
+Quotes inside an interpolation MUST be escaped: `"{name.add(\"!\")}"`. An interpolation MUST NOT be empty or contain another interpolation, and braces that do not belong to an interpolation MUST be escaped.
 
 ### 6.2 Property reads
 
@@ -572,7 +596,7 @@ Version 0.1.0 is the first MVP of Meloc. It aims to demonstrate that software ca
 - Doctype and safe names.
 - Value types: assertion, number, text, list, and none/some (`?`).
 - Value rules for counts, numeric ranges, and natural numbers.
-- Formula expressions: logic, list constructors, property reads, and method calls with named arguments.
+- Formula expressions: logic, text interpolation, list constructors, property reads, and method calls with named arguments.
 - Native properties: numbers (`.round`, `.as-text`), texts (`.trimmed`, `.as-list`), and lists (`.count`).
 - Native methods: numbers (`.divide(by: number)`), texts (`.split(by: text)`), and lists (`.add(item: T)`).
 - Data flow: `output` and `inputs`.

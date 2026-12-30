@@ -84,6 +84,8 @@ The following table summarizes the fields a module may contain.
 | `derived`      | List of derived properties | No       |
 | `selects`      | List of selects            | No       |
 | `structures`   | List of structures         | No       |
+| `intention`    | Text                       | No       |
+| `examples`     | List of examples           | No       |
 
 ### 4.1 `doctype`
 
@@ -275,6 +277,56 @@ static:
     type: person
     value: person("Ada", 36)
 ```
+
+### 4.11 `intention`
+
+Declares what an element is for, in the words of its author, so that a person can compare it with what the element does. It is optional and its value MUST be a text. It MAY be present in the module, `output`, and every input, static property, derived property, select, structure, property of a structure, and example.
+
+An intention never affects the result. The interpreter cannot check that a formula does what its intention says: examples do that (§4.12).
+
+Example:
+
+```meloc
+derived:
+  -
+    name: discount
+    intention: Orders over 100 € get a 10% discount.
+    type: number
+    formula: if total > 100 then total.multiply(0.1) else 0
+```
+
+### 4.12 `examples`
+
+Declares cases that the module MUST meet. It is optional and MUST be a list of examples. Each example is a dictionary with:
+
+- `intention` (MAY): what the example shows. See §4.11.
+- `inputs` (MAY): a dictionary with the name and the value of each input, which follow the same rules as in an execution (§4.5). It is only needed when an input has to be provided.
+- `derived` (MAY): a dictionary with the name and the expected value of some derived properties, including private ones.
+- `output` (MAY): the expected value of the output.
+
+An example MUST have `output`, `derived`, or both. Its values are formulas of the type of their property, and can only use static properties. A calculated value meets the example when it equals the expected one (§6.5).
+
+The interpreter MUST check all the examples during validation, by executing the module with the inputs of each one. **A module that does not meet one of its examples is invalid**, so it cannot be executed.
+
+Example:
+
+```meloc
+examples:
+  -
+    intention: An order of exactly 100 € gets no discount.
+    inputs:
+      total: 100
+    output: 100
+  -
+    intention: An order of 200 € gets a discount of 20 €.
+    inputs:
+      total: 200
+    derived:
+      discount: 20
+    output: 180
+```
+
+Examples only protect the cases that they describe. Authors SHOULD include the limits of each rule, such as the exact amount from which a discount applies.
 
 ## 5. Types
 
@@ -564,6 +616,7 @@ Declaration order is free: a property MAY use others that are declared after it.
 - `static`: other static properties.
 - `derived`: static properties, inputs, and other derived properties.
 - `output`: static properties, inputs, and derived properties.
+- `examples`: static properties.
 
 A property MUST NOT depend on itself, either directly or through others: if `a` uses `b` and `b` uses `a`, the module is invalid, even when the formulas would never reach that point during execution.
 
@@ -662,7 +715,7 @@ Modules are directly executed by the interpreter. When executed, a module takes 
 
 During execution, accessible fields are called **properties**. The following properties are exposed:
 
-- `doctype`, `meloc-version` (extracted from `doctype`), `name`, `display-name`, and `version`: always available and not modifiable.
+- `doctype`, `meloc-version` (extracted from `doctype`), `name`, `display-name`, `intention`, and `version`: always available and not modifiable.
 - Each input property: available and not modifiable.
 - Each static property, unless private: not modifiable.
 - Each derived property, unless private: not modifiable.
@@ -687,6 +740,7 @@ A module is valid if:
 - The rest of the fields, if present, are valid.
 - All its formulas are correctly typed (§6.8).
 - No property depends on itself (§6.7).
+- It meets all its examples (§4.12).
 
 The interpreter MUST NOT execute an invalid module. Errors MUST be explicit and deterministic: the same module and inputs always return the same error.
 
@@ -732,6 +786,7 @@ Version 0.1.0 is the first MVP of Meloc. It aims to demonstrate that software ca
 - Data flow: `output` and `inputs`.
 - Calculations: `derived` formulas.
 - Type checking of every formula during validation.
+- Intentions, and examples checked during validation.
 - A console interpreter that validates modules and produces clear, predictable errors.
 
 Anything the interpreter cannot execute MUST be rejected with an explicit error instead of failing silently.
@@ -876,3 +931,11 @@ The module is well typed, but a value makes a calculation fail.
 | `value/not-a-number` | A text cannot be read as a number. | `"five".as-number` | Text |
 | `value/not-an-assertion` | A text cannot be read as an assertion. | `"maybe".as-assertion` | Text |
 | `value/limit-exceeded` | A value exceeds a limit declared by the interpreter. | `repeated-list(1, 9000000)` | Limit |
+
+### `example`
+
+The module does not do what its examples say. An example with any other error, such as an input that does not exist, returns the code of that error.
+
+| Code | When | Example | Data |
+| --- | --- | --- | --- |
+| `example/not-met` | A calculated value is not the expected one. | `output: 3` when the result is `2` | Expected and calculated values, intention |

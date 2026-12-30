@@ -229,12 +229,16 @@ Declares named groups of typed properties. It is optional and MUST be a list of 
 
 - `name` (MUST): a safe name, unique among the module's structures and selects.
 - `properties` (MUST): a non-empty list of properties. Each one is a dictionary with:
-  - `name` (MUST): a safe name, unique within the structure.
+  - `name` (MUST): a safe name, unique within the structure. It MUST NOT be the name of a native property or function of structures, which are listed below.
   - `type` (MUST): a type expression (§5).
 
 A structure name MAY be used as a type expression (§5). A value of that type is built by calling the structure name as a constructor, either positionally, with one value per property in declaration order (`person("Ada", 36)`), or by name (`person(name: "Ada", age: 36)`), following the rules in §6.3. An optional property may be omitted, in which case its value is `none`: if `phone` is a `text?`, `contact(name: "Ada")` and `contact(name: "Ada", phone: none)` are equivalent. In positional syntax, only the last properties can be omitted. Its properties are read with the dot separator: `author.name`.
 
 Equality compares structures by value, never by reference: two values of the same structure are equal when all their properties are equal, so `person("Ada", 36) = person("Ada", 36)` resolves to `yes`.
+
+Structures provide one native property:
+
+- `values → list(T)`: the values of all the properties, in declaration order. All the properties MUST have the same type `T`; when any of them is optional, the item type is optional too. Given a structure `expenses` whose properties are all of type `number`, `expenses(housing: 800, food: 300).values.sum` resolves to `1100`.
 
 Example:
 
@@ -320,6 +324,7 @@ Native properties and functions:
 - `round-to(decimal-places: number) → number`: rounds to the given number of decimal places, which must be whole.
 - `round-up → number`: rounds up.
 - `subtract(number: number) → number`: arithmetic subtraction.
+- `with-thousand-separators → text`: the canonical Meloc number form with the digits of its integer part in groups of three, separated by a space: `-1234567.891` returns `"-1 234 567.891"`. The sign and the decimals do not change.
 
 ### 5.4 Texts
 
@@ -391,6 +396,7 @@ Native properties and functions:
 - `replace-all(occurrence: T, replacement: T) → list(T)`: a copy with every match replaced.
 - `reverse → list(T)`: a copy with the items in reverse order.
 - `set(index: number, value: T) → list(T)`: a copy with the value at the given position replaced.
+- `sum → number`: the sum of all items. The item type MUST be `number`: a `list(number?)` is not valid.
 - `transform(it expression) → list(U)`: a list produced by transforming each item; `U` is the type of the it expression.
 
 ### 5.6 None, some, and optional types

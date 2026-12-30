@@ -5,7 +5,7 @@ output:
   type: text
   formula:
     > "Hello, {greeted.name}! You are ".add(
-    >   greeted.age.as-text.with-thousand-separators
+    >   greeted.age.with-thousand-separators
     > ).add(
     >   " years old."
     > )

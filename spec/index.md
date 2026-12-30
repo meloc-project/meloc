@@ -640,7 +640,21 @@ A module is valid if:
 - All its formulas are correctly typed (§6.8).
 - No property depends on itself (§6.7).
 
-The interpreter MUST NOT execute an invalid module. Errors MUST be explicit and deterministic, and SHOULD identify the offending field and cause. Errors may come from the document format, a field, a type expression, a formula, or the execution itself.
+The interpreter MUST NOT execute an invalid module. Errors MUST be explicit and deterministic: the same module and inputs always return the same error.
+
+### 9.1 Errors
+
+Every error MUST include:
+
+- **Code**: one of the codes listed in Appendix B, such as `type/mismatch`.
+- **Place**: the element with the error, such as `derived 'total'`, `input 'age'`, or `output`. An element without a valid name is identified by its position: `inputs, item 2`. When the error does not belong to a specific element, the place is `module`.
+- **Data**: the information that Appendix B lists for that code.
+
+An error SHOULD also include a message for humans. Its text is free, so that it can be improved or translated: tools MUST rely on the code, not on the message.
+
+When there are several errors, the interpreter MUST report at least one of them.
+
+Codes are stable: changing the meaning of a code or removing it is a breaking change (§10). Errors outside the module, such as a file that does not exist, have no code.
 
 ## 10. Versioning
 
@@ -686,3 +700,131 @@ output:
   type: text
   formula: "Hello, Meloc!"
 ```
+
+## Appendix B. Error Codes
+
+The static properties are calculated during validation, so their formulas may return `value` errors before the inputs are read.
+
+### `format`
+
+The document cannot be read as a module.
+
+| Code | When | Example | Data |
+| --- | --- | --- | --- |
+| `format/invalid-encoding` | The document is not encoded in UTF-8. | — | — |
+| `format/invalid-document` | The document is not valid NestedText. | A field indented with a tab | Line and column |
+| `format/duplicate-key` | A dictionary has the same key twice. | Two `name` fields | Key, line |
+| `format/not-a-dictionary` | The top-level value is not a dictionary. | `- a` | — |
+| `format/file-name-mismatch` | The file name is not the module name followed by `.meloc`. | `name: hello` in `other.meloc` | Expected name |
+
+### `field`
+
+A field does not have the expected form.
+
+| Code | When | Example | Data |
+| --- | --- | --- | --- |
+| `field/missing` | A mandatory field is absent. | An input without `type` | Missing field |
+| `field/unknown` | A field does not exist in that place. | `default-value` in an input | Unknown field |
+| `field/empty` | A field has an empty value. | `display-name:` | — |
+| `field/wrong-shape` | A field has a text, list, or dictionary where another one is expected. | `inputs: age` | Expected form |
+| `field/invalid-option` | A field only admits some values and has a different one. | `access: hidden` | Value, valid values |
+| `field/doctype-not-first` | `doctype` is not the first field. | `name` before `doctype` | — |
+
+### `version`
+
+A version is incorrect or not supported.
+
+| Code | When | Example | Data |
+| --- | --- | --- | --- |
+| `version/invalid-doctype` | `doctype` does not have the format `meloc@{semver}/module`. | `meloc@0.1/module` | Value |
+| `version/invalid-version` | `version` is not a complete semantic version. | `version: 1.0` | Value |
+| `version/unsupported` | The interpreter does not support the specification version. | `meloc@9.0.0/module` | Requested and supported versions |
+
+### `name`
+
+The name of an element is not valid.
+
+| Code | When | Example | Data |
+| --- | --- | --- | --- |
+| `name/invalid` | It is not a safe name. | `name: MaxValue` | Name, broken condition |
+| `name/reserved` | It is a reserved word, a type keyword, or a native name of structures. | `name: none` | Name |
+| `name/duplicate` | Another element has the same name in the same scope. | Two inputs named `age` | Name |
+
+### `declaration`
+
+A declaration is well formed but makes no sense.
+
+| Code | When | Example | Data |
+| --- | --- | --- | --- |
+| `declaration/invalid-type` | A type expression is malformed. | `type: list(text` | Type expression |
+| `declaration/unknown-type` | A type expression uses a type that does not exist. | `type: string` | Unknown type |
+| `declaration/unknown-rule` | A rule does not exist for that type. | `count: 1` in a `number` | Rule, available rules |
+| `declaration/invalid-rule-value` | The value of a rule is not a literal or is not valid for it. | `max-count: 0` | Rule, value, expected value |
+| `declaration/incompatible-rules` | Two rules cannot be met together. | `min-value: 9` and `max-value: 1` | Both rules |
+| `declaration/circular-dependency` | A property depends on itself. | `a` uses `b`, and `b` uses `a` | Path of the cycle |
+| `declaration/endless-structure` | A structure requires another value of itself. | A `person` with a property of type `person` | Path of the cycle |
+
+### `syntax`
+
+A formula cannot be read.
+
+| Code | When | Example | Data |
+| --- | --- | --- | --- |
+| `syntax/unexpected-end` | The formula ends before it is complete. | `1.add(2` | Expected element |
+| `syntax/unexpected-token` | A character or word does not belong there. | `1 + 1` | Found element and, if known, the expected one |
+| `syntax/unterminated-text` | A text literal has no closing quote. | `"hello` | — |
+| `syntax/unknown-escape` | A text has an escape sequence that does not exist. | `"a\tb"` | Sequence, available ones |
+| `syntax/invalid-interpolation` | An interpolation is empty, nested, or unclosed, or a brace is not escaped. | `"Hello, {}"` | Broken condition |
+| `syntax/ambiguous-operation` | An operation needs parentheses. | `not a = b`, `a = b = c` | Valid alternatives |
+| `syntax/mixed-inputs` | A call mixes positional and named inputs. | `5.clamp(1, max: 3)` | — |
+
+### `type`
+
+A formula can be read, but its types are not correct.
+
+| Code | When | Example | Data |
+| --- | --- | --- | --- |
+| `type/mismatch` | A value has a different type from the expected one. | `5.add("3")` | Expected and found types |
+| `type/possibly-none` | An optional value is used where a non-optional one is required. | `title.count`, where `title` is a `text?` | Type, how to check it |
+| `type/mixed-types` | The items of a list, the branches of an `if`, or the properties read by `values` have different types. | `list(1, "a")` | Types found |
+| `type/no-text-form` | A value that contains structures is converted into text. | `"By {author}"`, where `author` is a structure | Structure |
+| `type/not-a-value` | `some` or the name of a select is used as a value. | `player` instead of `player.x` | Name |
+| `type/unknown-property` | A name does not match any property in scope. | `totl` | Name |
+| `type/unknown-member` | The type of the value does not provide that attribute, function, or property. | `5.uppercase` | Member, type |
+| `type/unknown-option` | A select does not have that option. | `player.z` | Option, available options |
+| `type/unknown-constructor` | A constructor does not match any structure. | `persn("Ada")` | Name |
+| `type/it-not-available` | `it` is used outside an it expression. | `it.count` | — |
+| `type/missing-input` | A call does not provide a mandatory input. | `5.clamp(1)` | Input |
+| `type/unknown-input` | A call names an input that does not exist. | `5.add(value: 3)` | Input, available inputs |
+| `type/repeated-input` | A call provides the same input twice. | `5.clamp(min: 1, min: 2)` | Input |
+| `type/too-many-inputs` | A call provides more inputs than accepted. | `5.add(1, 2)` | Accepted and found amounts |
+| `type/missing-parentheses` | A function is written without its inputs. | `5.add` | Function |
+| `type/unexpected-parentheses` | An attribute is written with parentheses. | `5.round()` | Attribute |
+
+### `input`
+
+The values provided to the module are not correct.
+
+| Code | When | Example | Data |
+| --- | --- | --- | --- |
+| `input/missing` | A non-optional input receives no value. | `age` is not provided | Input |
+| `input/unknown` | The module does not declare that input. | `agee=5` | Input |
+| `input/repeated` | The same input is provided more than once. | `age=5` and `age=6` | Input |
+| `input/invalid-value` | The value cannot be read or calculated. | `age=5.add(` | Input, value, code of the cause |
+| `input/type-mismatch` | The value has a different type from the declared one. | `age="five"` | Input, expected and found types |
+
+### `value`
+
+The module is well typed, but a value makes a calculation fail.
+
+| Code | When | Example | Data |
+| --- | --- | --- | --- |
+| `value/rule-not-met` | A value does not meet a rule of its property. | `age=-1` with `min-value: 0` | Rule, its value, actual value |
+| `value/division-by-zero` | The divisor of `divide` or `modulo` is zero, or zero has a negative exponent. | `1.divide(0)` | — |
+| `value/not-whole` | A calculation needs a whole number. | `2.power(0.5)` | Input, value |
+| `value/out-of-range` | An input is outside the values that the function accepts. | `5.clamp(3, 1)` | Input, value, accepted values |
+| `value/position-not-found` | A list does not have that position. | `list(1, 2).get(3)` | Position, number of items |
+| `value/no-exact-root` | The number has no exact root of that degree. | `2.root(2)` | Number, degree |
+| `value/not-a-number` | A text cannot be read as a number. | `"five".as-number` | Text |
+| `value/not-an-assertion` | A text cannot be read as an assertion. | `"maybe".as-assertion` | Text |
+| `value/limit-exceeded` | A value exceeds a limit declared by the interpreter. | `repeated-list(1, 9000000)` | Limit |

@@ -62,7 +62,7 @@ Examples: `max-value`, `tic-tac-toe-engine`, `player-name-2`.
 
 The following words are reserved and MUST NOT be used as safe names:
 
-`and`, `else`, `if`, `it`, `no`, `none`, `not`, `or`, `some`, `then`, `yes`
+`accumulated`, `and`, `else`, `if`, `it`, `no`, `none`, `not`, `or`, `some`, `then`, `yes`
 
 ### 3.3 Uniqueness
 
@@ -417,20 +417,26 @@ Their values MUST be whole numbers greater than or equal to 1.
 
 Native properties and functions:
 
+- `accumulate(start: U, step: it expression) → U`: the result of updating a value once per item, in order (§6.4).
 - `add(item: T) → list(T)`: a copy with the item appended; the item must match the item type.
 - `as-list → list(T)`: a copy of the list itself.
 - `as-text → text`: joins the items without a separator, converting non-text items. The items cannot be optional or contain structures, which have no `as-text`.
+- `contains(item: T) → assertion`: whether any item equals the given one.
 - `count → number`: the number of items.
 - `count-filtered(it expression) → number`: the number of items that match the assertion, or `0` when none does.
 - `every(it expression) → assertion`: whether every item satisfies an assertion.
 - `filter(it expression) → list(T)?`: only the items that match the assertion, or `none` when none does. `filter(it = some)` also makes the item type non-optional (§6.8).
 - `get(index: number) → T`: the value at the given position.
+- `highest → number`: the highest item. It has the same restriction as `sum`.
 - `join(list: list(T)) → list(T)`: concatenates two lists.
 - `join-as-text(separator: text) → text`: joins the items using the separator, converting non-text items. It has the same restrictions as `as-text`.
+- `lowest → number`: the lowest item. It has the same restriction as `sum`.
 - `replace(occurrence: T, replacement: T, count: number?) → list(T)`: a copy replacing all matches, or at most `count`; `count: 1` replaces only the first match. `count` MUST be a whole number greater than or equal to 1.
 - `replace-all(occurrence: T, replacement: T) → list(T)`: a copy with every match replaced.
 - `reverse → list(T)`: a copy with the items in reverse order.
 - `set(index: number, value: T) → list(T)`: a copy with the value at the given position replaced.
+- `sort-ascending(it expression) → list(T)`: a copy sorted by the number that the it expression gives to each item, lowest first: `items.sort-ascending(it.price)`. Items with the same number keep their order.
+- `sort-descending(it expression) → list(T)`: like `sort-ascending`, but highest first. Items with the same number also keep their order, so it does not equal `sort-ascending` followed by `reverse`.
 - `sum → number`: the sum of all items. The item type MUST be `number`: a `list(number?)` is not valid.
 - `transform(it expression) → list(U)`: a list produced by transforming each item; `U` is the type of the it expression.
 
@@ -503,7 +509,27 @@ Attributes and functions never modify the original value; they always return a n
 
 Some list functions receive an **it expression** instead of an input. The function iterates over the items, and `it` represents the current item: `list("peach", "raspberry").filter(it.starts-with("p"))` returns `list("peach")`.
 
-Nesting is possible, but each function call introduces its own `it`. Nested expressions shadow the outer one, so an inner `it` never references the `it` of an enclosing call.
+Nesting is possible, but each function call introduces its own `it`. Nested expressions shadow the outer one, so an inner `it` never references the `it` of an enclosing call. An input that is not an it expression does not introduce another `it`: in `items.filter(codes.contains(it.code))`, `it` is an item of `items`.
+
+**Accumulation.** `accumulate` goes through the list in order and updates a value once per item. It receives two inputs:
+
+- `start`: the initial value. Its type is also the type of the result.
+- `step`: an it expression that returns the next value. Besides `it`, it can use `accumulated`, which holds `start` for the first item and the result of the previous step for the others.
+
+`list(0.9, 0.8).accumulate(100, accumulated.multiply(it))` applies two discounts to `100` and returns `72`. As in other functions, inputs may be named:
+
+```meloc
+formula:
+  > payments.accumulate(
+  >   start: debt,
+  >   step: list(accumulated.subtract(it), 0).highest
+  > )
+```
+
+- Every step MUST return a value of the type of `start`.
+- `start` MUST say which type it holds. `none` and `repeated-list(none, 9)` do not, so they are not valid: a property that declares the type, such as a static property of type `text?` with the value `none`, can be used instead.
+- To update several values at once, `start` can be a structure.
+- `accumulated` is not available outside `step`. It is visible in the it expressions nested inside it, except in the `step` of another `accumulate`, which introduces its own.
 
 ### 6.5 Operations
 
@@ -559,7 +585,7 @@ Some conditions guarantee that an optional value is not `none`. **Type narrowing
 The only form that narrows a type is `property = some`, alone or joined with other conditions by `and`. The property can be:
 
 - A property of the module, such as `name`.
-- `it`, inside an it expression.
+- `it`, inside an it expression, or `accumulated`, inside the `step` of `accumulate`.
 - A property of a structure read from one of the above, such as `author.phone` or `it.note`. Each optional level has to be checked before reading the next one: `it.owner = some and it.owner.phone = some`.
 
 There are three cases.
@@ -612,7 +638,7 @@ No other condition narrows a type, even if it also guarantees that the value is 
 
 Type checking does not detect errors that depend on the values themselves, such as a division by zero, a list position that does not exist, a text that cannot be read as a number, or a value that does not meet a rule (§5.1). These are reported during execution.
 
-An interpreter MAY limit the size of the values it calculates, such as the items of a list or the digits of a number. It MUST declare those limits and reject the values that exceed them with an explicit error.
+An interpreter MAY limit the size of the values it calculates, such as the items of a list, the length of a text, or the digits of a number. It MUST declare those limits and reject the values that exceed them with an explicit error.
 
 ## 7. Access Control
 
@@ -815,7 +841,7 @@ A formula can be read, but its types are not correct.
 | `type/unknown-member` | The type of the value does not provide that attribute, function, or property. | `5.uppercase` | Member, type |
 | `type/unknown-option` | A select does not have that option. | `player.z` | Option, available options |
 | `type/unknown-constructor` | A constructor does not match any structure. | `persn("Ada")` | Name |
-| `type/it-not-available` | `it` is used outside an it expression. | `it.count` | — |
+| `type/it-not-available` | `it` is used outside an it expression, or `accumulated` outside the `step` of `accumulate`. | `it.count` | — |
 | `type/missing-input` | A call does not provide a mandatory input. | `5.clamp(1)` | Input |
 | `type/unknown-input` | A call names an input that does not exist. | `5.add(value: 3)` | Input, available inputs |
 | `type/repeated-input` | A call provides the same input twice. | `5.clamp(min: 1, min: 2)` | Input |

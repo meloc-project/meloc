@@ -211,10 +211,16 @@ derived:
 
 Declares named enumerations. It is optional and MUST be a list of selects. Each select is a dictionary with:
 
-- `name` (MUST): a safe name, unique among the module properties.
+- `name` (MUST): a safe name, unique among the module properties, structures, and selects. It MUST NOT be `assertion`, `number`, `text`, `list`, or `repeated-list`.
 - `options` (MUST): a non-empty list of unique safe names.
 
-A select name MAY be used as a type expression (§5), and a value of that type MUST be one of its options.
+A select name MAY be used as a type expression (§5), and a value of that type MUST be one of its options. An option is read with the dot separator after the name of its select: `symbol.cross`. The name of the select alone is not a value.
+
+Two options are equal when they are the same option of the same select: an option never equals a text or an option of another select.
+
+Options provide one native property:
+
+- `as-text → text`: the name of the option: `symbol.cross.as-text` returns `"cross"`.
 
 Example:
 
@@ -633,7 +639,7 @@ Version 0.1.0 is the first MVP of Meloc. It aims to demonstrate that software ca
 - Type checking of every formula during validation.
 - A console interpreter that validates modules and produces clear, predictable errors.
 
-Not every capability described in this document is implemented yet. In particular, selects are still pending in the 0.1.0 interpreter. Anything the interpreter cannot execute MUST be rejected with an explicit error instead of failing silently.
+Anything the interpreter cannot execute MUST be rejected with an explicit error instead of failing silently.
 
 ## Appendix A. Minimal Module
 

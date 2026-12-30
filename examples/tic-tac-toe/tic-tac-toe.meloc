@@ -25,7 +25,7 @@ derived:
     formula: line-positions.transform(it.transform(board.get(it)))
   -
     name: current-player
-    type: text
+    type: player
     formula: if turn.is-odd then player.x else player.o
   -
     name: turn
@@ -35,8 +35,7 @@ derived:
 selects:
   -
     name: player
-    type: text
-    values:
+    options:
       - x
       - o
 

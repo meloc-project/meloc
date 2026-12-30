@@ -511,6 +511,14 @@ Logic statements use the keywords `if`, `then`, and `else`. All three are mandat
 
 A formula can reference properties in its own scope and in enclosing scopes. It cannot see elements nested inside a sibling property: for example, a module formula cannot reference a structure's property by its bare name, only through a value of that structure, such as `author.name`. Each function call introduces a new scope, and nested `it` expressions shadow outer ones.
 
+Declaration order is free: a property MAY use others that are declared after it. The interpreter MUST calculate each property after the ones that its formula uses. The available properties depend on the field:
+
+- `static`: other static properties.
+- `derived`: static properties, inputs, and other derived properties.
+- `output`: static properties, inputs, and derived properties.
+
+A property MUST NOT depend on itself, either directly or through others: if `a` uses `b` and `b` uses `a`, the module is invalid, even when the formulas would never reach that point during execution.
+
 ### 6.8 Type checking
 
 The interpreter MUST determine the type of every formula during validation, without executing it, from the declared types and the signatures of the attributes and functions it uses. Both branches of a logic statement are checked. A formula is invalid when:
@@ -606,6 +614,7 @@ A module is valid if:
 - When hosted in a file system, its file name matches the `name` field.
 - The rest of the fields, if present, are valid.
 - All its formulas are correctly typed (§6.8).
+- No property depends on itself (§6.7).
 
 The interpreter MUST NOT execute an invalid module. Errors MUST be explicit and deterministic, and SHOULD identify the offending field and cause. Errors may come from the document format, a field, a type expression, a formula, or the execution itself.
 

@@ -2,7 +2,7 @@ doctype: meloc@0.1.0/module
 name: tic-tac-toe
 
 output:
-  type: player
+  type: player?
   formula: winner
 
 derived:
@@ -10,13 +10,13 @@ derived:
     name: winner
     type: player?
     formula:
-      > if lines.exist(
+      > if lines.count-filtered(
       >   it = list(player.x, player.x, player.x)
-      > )
+      > ) > 0
       > then player.x
-      > else if lines.exist(
+      > else if lines.count-filtered(
       >   it = list(player.o, player.o, player.o)
-      > )
+      > ) > 0
       > then player.o
       > else none
   -

@@ -170,6 +170,10 @@ Decisions to test:
 - `list()` equals `none`.
 - `none` has no attributes or functions.
 - Optional values must be checked before use, and this is enforced during validation.
+- There is no `default-value`: a formula decides what to use when a value is missing.
+- Omitting an optional value equals providing `none`, in inputs, functions, and structures.
+- Rules only accept literal values, not formulas.
+- Declaration order is free in `static` and `derived`.
 
 How to test them:
 

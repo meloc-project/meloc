@@ -378,7 +378,7 @@ Native properties and functions:
 - `add(text: text) → text`: concatenates a text at the end.
 - `as-assertion → assertion`: reads a `yes`/`no` text as an assertion; any other text is an error.
 - `as-list → list(text)`: the list of one-character texts.
-- `as-number → number`: reads the text as a number; invalid text, including any whitespace, is an error.
+- `as-number → number`: reads a text written like a number in a formula, with an optional `-` sign, such as `"-8.75"`. Any other text is an error, including `"5."`, `"+5"`, and any whitespace.
 - `as-text → text`: the text itself.
 - `capitalized → text`: uppercases the first letter and leaves the rest unchanged.
 - `contains(text: text) → assertion`: whether the text contains the exact given text.
@@ -554,17 +554,27 @@ A value of type `T` is valid where `T?` is expected, but not the other way aroun
 
 #### Type narrowing
 
-Some conditions guarantee that an optional value is not `none`. **Type narrowing** is the rule that lets the interpreter treat that value as non-optional where the guarantee holds. The interpreter does not evaluate the condition during validation: it only recognizes its form. There are exactly two cases.
+Some conditions guarantee that an optional value is not `none`. **Type narrowing** is the rule that lets the interpreter treat that value as non-optional where the guarantee holds. The interpreter does not evaluate the condition during validation: it only recognizes its form.
 
-**Logic statements.** When the condition is exactly `property = some`, and the property has type `T?`, it has type `T` inside `then`. Inside `else`, it is `none`. Given `name` of type `text?`:
+The only form that narrows a type is `property = some`, alone or joined with other conditions by `and`. `it` counts as a property inside an it expression. There are three cases.
+
+**Logic statements.** When the condition checks a property of type `T?`, the property has type `T` inside `then`. Given `name` of type `text?`:
 
 ```meloc
 formula: if name = some then name.count else 0
 ```
 
-`name.count` is valid because `then` is only reached when `name` holds a text. Without the condition, `name.count` is invalid.
+`name.count` is valid because `then` is only reached when `name` holds a text. Without the condition, `name.count` is invalid. Inside `else`, `name` is `none` when the condition is exactly `name = some`. When there are more conditions it keeps its type `text?`, because any of them may be the one that failed.
 
-**Filters.** When the it expression is exactly `it = some`, `filter` returns a `list(T)?` from a `list(T?)`: no `none` item can remain, although the list itself may be `none` when no item matches. Given `names` of type `list(text?)`:
+**The right side of `and`.** The property also has type `T` in the conditions to the right of the check, because they are only calculated when it resolves to `yes` (§6.5). Given `limit` of type `number?`:
+
+```meloc
+formula: if limit = some and requested > limit then "Too many" else "Allowed"
+```
+
+`requested > limit and limit = some` is invalid: `limit` is used before it is checked.
+
+**Filters.** When the it expression checks `it`, `filter` returns a `list(T)?` from a `list(T?)`: no `none` item can remain, although the list itself may be `none` when no item matches. Given `names` of type `list(text?)`:
 
 ```meloc
 derived:
@@ -583,7 +593,7 @@ derived:
 No other condition narrows a type, even if it also guarantees that the value is not `none`:
 
 - `if name != none then name.count else 0` is invalid: the condition is not `name = some`.
-- `if name = some and is-active then name.count else 0` is invalid: the condition contains something else. Nested logic statements can be used instead.
+- `if name = some or is-active then name.count else 0` is invalid: with `or`, `then` may be reached when `name` is `none`.
 - `if title.trimmed = some then title.trimmed.count else 0`, with `title` of type `text`, is invalid: `title.trimmed` is not a property. It can be declared as a derived property first.
 
 #### Execution errors

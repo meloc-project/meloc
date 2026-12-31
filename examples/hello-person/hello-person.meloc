@@ -3,12 +3,7 @@ name: hello-person
 
 output:
   type: text
-  formula:
-    > "Hello, {greeted.name}! You are ".add(
-    >   greeted.age.with-thousand-separators
-    > ).add(
-    >   " years old."
-    > )
+  formula: "Hello, {greeted.name}! You are {greeted.age} years old."
 
 derived:
   -

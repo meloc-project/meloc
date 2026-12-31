@@ -443,7 +443,6 @@ Native properties and functions:
 - `round-to(decimal-places: number) → number`: rounds to the given number of decimal places, which must be whole. Ties are resolved as in `round`.
 - `round-up → number`: rounds up.
 - `subtract(number: number) → number`: arithmetic subtraction.
-- `with-thousand-separators → text`: the canonical Meloc number form with the digits of its integer part in groups of three, separated by a space: `-1234567.891` returns `"-1 234 567.891"`. The sign and the decimals do not change.
 
 **Roots that are not exact.** The square root of 2 has endless decimals, so it cannot be kept as an exact value: `2.root(2)` is an error. It is valid when `round`, `round-to`, `round-up`, or `round-down` is called right after it, because the interpreter MUST calculate both as a single operation and round only once:
 

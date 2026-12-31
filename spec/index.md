@@ -386,7 +386,8 @@ inputs:
       max-value: 9
 ```
 
-- The value of a rule MUST be a literal, such as `yes` or `9`. Other formulas are not valid.
+- The value of a rule MUST be a literal, such as `yes` or `9`, or the name of a static property, such as `max-value: max-discount`. Other formulas are not valid. A limit that appears in several rules SHOULD be a static property, so that it is changed in a single place.
+- The static property MUST hold a value that would be valid as a literal: a `number` for `max-value`, for example, but not `none`. As static properties are calculated during validation, an incorrect rule makes the module invalid before the inputs are read.
 - Rules do not apply to `none`: an optional value only has to meet them when it is `some`.
 - The rules of a list apply to the list itself, not to its items.
 - Rules that cannot be met together, such as a `min-value` greater than `max-value`, make the module invalid.
@@ -636,7 +637,7 @@ Logic statements use the keywords `if`, `then`, and `else`. All three are mandat
 
 A formula can reference properties in its own scope and in enclosing scopes. It cannot see elements nested inside a sibling property: for example, a module formula cannot reference a structure's property by its bare name, only through a value of that structure, such as `author.name`. Each function call introduces a new scope, and nested `it` expressions shadow outer ones.
 
-Declaration order is free: a property MAY use others that are declared after it. The interpreter MUST calculate each property after the ones that its formulas use, including the `property` of `result-by-option` (§4.8). The available properties depend on the field:
+Declaration order is free: a property MAY use others that are declared after it. The interpreter MUST calculate each property after the ones that its formulas use, including the `property` of `result-by-option` (§4.8), and after the static properties named in its rules (§5.1). When a formula builds a structure, this includes the rules of that structure. The available properties depend on the field:
 
 - `static`: other static properties.
 - `derived`: static properties, inputs, and other derived properties.
@@ -905,7 +906,7 @@ A declaration is well formed but makes no sense.
 | `declaration/invalid-type` | A type expression is malformed. | `type: list(text` | Type expression |
 | `declaration/unknown-type` | A type expression uses a type that does not exist. | `type: string` | Unknown type |
 | `declaration/unknown-rule` | A rule does not exist for that type. | `count: 1` in a `number` | Rule, available rules |
-| `declaration/invalid-rule-value` | The value of a rule is not a literal or is not valid for it. | `max-count: 0` | Rule, value, expected value |
+| `declaration/invalid-rule-value` | The value of a rule is not a literal or the name of a static property, or is not valid for it. | `max-count: 0` | Rule, value, expected value |
 | `declaration/incompatible-rules` | Two rules cannot be met together. | `min-value: 9` and `max-value: 1` | Both rules |
 | `declaration/circular-dependency` | A property depends on itself. | `a` uses `b`, and `b` uses `a` | Path of the cycle |
 | `declaration/endless-structure` | A structure requires another value of itself. | A `person` with a property of type `person` | Path of the cycle |

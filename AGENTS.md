@@ -169,7 +169,7 @@ Decisions to test:
 - `none` has no attributes or functions.
 - Optional values must be checked before use, and this is enforced during validation.
 - Omitting an optional value equals providing `none`, in inputs, functions, and structures.
-- Rules only accept literal values, not formulas.
+- Rules only accept literal values and the names of static properties, not formulas.
 - Declaration order is free in `static` and `derived`.
 
 How to test them:

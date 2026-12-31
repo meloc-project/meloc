@@ -473,9 +473,9 @@ Their values MUST be whole numbers greater than or equal to 1.
 Native properties and functions:
 
 - `add(text: text) → text`: concatenates a text at the end.
-- `as-assertion → assertion`: reads a `yes`/`no` text as an assertion; any other text is an error.
+- `as-assertion → assertion?`: reads a `yes`/`no` text as an assertion, or returns `none` for any other text (see below).
 - `as-list → list(text)`: the list of one-character texts.
-- `as-number → number`: reads a text written like a number in a formula, with an optional `-` sign, such as `"-8.75"`. Any other text is an error, including `"5."`, `"+5"`, and any whitespace.
+- `as-number → number?`: reads a text written like a number in a formula, with an optional `-` sign, such as `"-8.75"`. It returns `none` for any other text, including `"5."`, `"+5"`, and any text with whitespace (see below).
 - `as-text → text`: the text itself.
 - `capitalized → text`: uppercases the first letter and leaves the rest unchanged.
 - `contains(text: text) → assertion`: whether the text contains the exact given text.
@@ -488,6 +488,22 @@ Native properties and functions:
 - `starts-with(text: text) → assertion`: whether the text starts with the exact given text.
 - `trimmed → text?`: removes leading and trailing whitespace.
 - `uppercase → text`: the text in uppercase.
+
+**Texts that may not be valid.** `as-number` and `as-assertion` return `none` when the text cannot be converted, so the result MUST be checked before using it. Given `code` of type `text`, `code.as-number.multiply(2)` is not valid, even when `code` holds `"12"`: `as-number` returns a `number?`, and `none` has no `multiply`. The error MUST say that the `none` comes from the conversion. The result can be declared as a derived property and checked there:
+
+```meloc
+derived:
+  -
+    name: quantity
+    type: number?
+    formula: code.as-number
+  -
+    name: message
+    type: text
+    formula: if quantity = some then "Twice is {quantity.multiply(2)}" else "Write a number"
+```
+
+In a list, the texts that are not valid can be removed after converting them: `codes.transform(it.as-number).filter(it = some)`. When a value must always be a number, its input SHOULD be declared as a `number`, so that the interpreter rejects anything else.
 
 ### 5.5 Lists
 
@@ -993,7 +1009,7 @@ A formula can be read, but its types are not correct.
 | Code | When | Example | Data |
 | --- | --- | --- | --- |
 | `type/mismatch` | A value has a different type from the expected one. | `5.add("3")` | Expected and found types |
-| `type/possibly-none` | An optional value is used where a non-optional one is required. | `title.count`, where `title` is a `text?` | Type, how to check it |
+| `type/possibly-none` | An optional value is used where a non-optional one is required. | `title.count`, where `title` is a `text?` | Type, how to check it and, after `as-number` or `as-assertion`, that they returned the `none` |
 | `type/mixed-types` | The items of a list or the branches of an `if` have different types. | `list(1, "a")` | Types found |
 | `type/no-text-form` | A value that contains structures is converted into text. | `"By {author}"`, where `author` is a structure | Structure |
 | `type/not-a-value` | `some` or the name of a select is used as a value. | `player` instead of `player.x` | Name |
@@ -1036,8 +1052,6 @@ The module is well typed, but a value makes a calculation fail.
 | `value/out-of-range` | An input is outside the values that the function accepts. | `5.clamp(3, 1)` | Input, value, accepted values |
 | `value/position-not-found` | A list does not have that position. | `list(1, 2).get(3)` | Position, number of items |
 | `value/no-exact-root` | The number has no exact root of that degree, and it is not rounded right after it (§5.3). | `2.root(2)` | Number, degree |
-| `value/not-a-number` | A text cannot be read as a number. | `"five".as-number` | Text |
-| `value/not-an-assertion` | A text cannot be read as an assertion. | `"maybe".as-assertion` | Text |
 | `value/limit-exceeded` | A value exceeds a limit declared by the interpreter. | `repeated-list(1, 9000000)` | Limit |
 
 ### `example`

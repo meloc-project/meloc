@@ -287,7 +287,7 @@ selects:
 
 Declares named groups of typed properties. It is optional and MUST be a list of structures. Each structure is a dictionary with:
 
-- `name` (MUST): a safe name, unique among the module's structures and selects.
+- `name` (MUST): a safe name, unique among the module's structures and selects. It MUST NOT be `assertion`, `number`, `text`, `list`, or `repeated-list`.
 - `properties` (MUST): a non-empty list of properties. Each one is a dictionary with:
   - `name` (MUST): a safe name, unique within the structure.
   - `display-name` (MAY): its natural name. See §4.3.

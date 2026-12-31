@@ -14,7 +14,7 @@ derived:
   -
     name: greeted
     type: person
-    formula: if person = some then person else person("world", 4500000000)
+    formula: if person = some then person else person(name: "world", age: 4500000000)
 
 inputs:
   -

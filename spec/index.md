@@ -274,13 +274,13 @@ Declares named groups of typed properties. It is optional and MUST be a list of 
   - `type` (MUST): a type expression (§5).
   - `rules` (MAY): the rules its value must meet. See §5.1.
 
-A structure name MAY be used as a type expression (§5). A value of that type is built by calling the structure name as a constructor, either positionally, with one value per property in declaration order (`person("Ada", 36)`), or by name (`person(name: "Ada", age: 36)`), following the rules in §6.3. An optional property may be omitted, in which case its value is `none`: if `phone` is a `text?`, `contact(name: "Ada")` and `contact(name: "Ada", phone: none)` are equivalent. In positional syntax, only the last properties can be omitted. Its properties are read with the dot separator: `author.name`.
+A structure name MAY be used as a type expression (§5). A value of that type is built by calling the structure name as a constructor, with the name of each property and in any order: `person(name: "Ada", age: 36)`. Positional syntax MUST NOT be used: `person("Ada", 36)` is not valid, because reordering the properties in the declaration would silently swap their values. An optional property may be omitted, in which case its value is `none`: if `phone` is a `text?`, `contact(name: "Ada")` and `contact(name: "Ada", phone: none)` are equivalent. Its properties are read with the dot separator: `author.name`.
 
 A structure MUST NOT require another value of itself, either directly or through others, because no value of it could ever be built: a property of the structure `person` cannot have the type `person` or `list(person)`, but it can have `person?`, `list(person)?`, or `list(person?)`.
 
 A structure that is declared but not used is valid.
 
-Equality compares structures by value, never by reference: two values of the same structure are equal when all their properties are equal, so `person("Ada", 36) = person("Ada", 36)` resolves to `yes`.
+Equality compares structures by value, never by reference: two values of the same structure are equal when all their properties are equal, so `person(name: "Ada", age: 36) = person(age: 36, name: "Ada")` resolves to `yes`.
 
 Structures provide one native property:
 
@@ -304,7 +304,7 @@ static:
   -
     name: author
     type: person
-    value: person("Ada", 36)
+    value: person(name: "Ada", age: 36)
 ```
 
 ### 4.11 `intention`
@@ -573,7 +573,7 @@ A bare safe name references a property in scope. Property names are resolved bef
 
 Attributes and functions are accessed with the dot separator (`.`): `some-list.count`.
 
-Functions receive inputs between parentheses, separated by commas. Attributes have no inputs and MUST NOT be followed by parentheses: `1.round()` is not valid. Inputs may be passed positionally or by name:
+Functions receive inputs between parentheses, separated by commas. Attributes have no inputs and MUST NOT be followed by parentheses: `1.round()` is not valid. Inputs may be passed positionally or by name, except in the constructors of structures, which only accept names (§4.10):
 
 - Positional: `fruits.set(1, "Peach")`
 - Named: `fruits.set(index: 1, value: "Peach")`
@@ -945,11 +945,12 @@ A formula can be read, but its types are not correct.
 | `type/unknown-member` | The type of the value does not provide that attribute, function, or property. | `5.uppercase` | Member, type |
 | `type/unknown-option` | A select does not have that option. | `player.z` | Option, available options |
 | `type/missing-option` | `results` does not have an option of its select, or `none`. | `results` without `member` | Missing options |
-| `type/unknown-constructor` | A constructor does not match any structure. | `persn("Ada")` | Name |
+| `type/unknown-constructor` | A constructor does not match any structure. | `persn(name: "Ada")` | Name |
 | `type/it-not-available` | `it` is used outside an it expression, or `accumulated` outside the `step` of `accumulate`. | `it.count` | — |
 | `type/missing-input` | A call does not provide a mandatory input. | `5.clamp(1)` | Input |
 | `type/unknown-input` | A call names an input that does not exist. | `5.add(value: 3)` | Input, available inputs |
 | `type/repeated-input` | A call provides the same input twice. | `5.clamp(min: 1, min: 2)` | Input |
+| `type/unnamed-input` | A constructor of a structure does not name its properties. | `person("Ada", 36)` | Structure, its properties |
 | `type/too-many-inputs` | A call provides more inputs than accepted. | `5.add(1, 2)` | Accepted and found amounts |
 | `type/missing-parentheses` | A function is written without its inputs. | `5.add` | Function |
 | `type/unexpected-parentheses` | An attribute is written with parentheses. | `5.round()` | Attribute |

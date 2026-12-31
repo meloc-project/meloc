@@ -116,7 +116,19 @@ name: mood-tracker
 
 ### 4.3 `display-name`
 
-Declares the natural name of the module, as opposed to its safe name. It is optional and its value MUST be a text.
+Declares the natural name of an element, as opposed to its safe name, to show it to people: a safe name cannot have spaces, uppercase letters, or letters such as `ñ`. It is optional and its value MUST be a text. It MAY be present in the module and in every input, static property, derived property, and property of a structure. The options of a select have their own field, `display-names` (§4.9).
+
+A display name never affects the result. Formulas MUST NOT read those of properties and options, so correcting one cannot change what the module calculates.
+
+Example:
+
+```meloc
+inputs:
+  -
+    name: birth-year
+    display-name: Año de nacimiento
+    type: number
+```
 
 ### 4.4 `version`
 
@@ -127,6 +139,7 @@ Declares the version of the module itself, independent from the specification ve
 Declares the data the module receives when executed. It is optional and MUST be a list of input properties. Each input property is a dictionary with:
 
 - `name` (MUST): a safe name, unique within the module and among the other inputs.
+- `display-name` (MAY): its natural name. See §4.3.
 - `type` (MUST): a type expression (§5).
 - `rules` (MAY): the rules its value must meet. See §5.1.
 
@@ -172,6 +185,7 @@ output:
 Declares immutable properties loaded at the beginning of the execution. It is optional and MUST be a list of static properties. Each static property is a dictionary with:
 
 - `name` (MUST): a safe name, unique among the module properties.
+- `display-name` (MAY): its natural name. See §4.3.
 - `type` (MUST): a type expression.
 - `rules` (MAY): the rules its value must meet. See §5.1.
 - `access` (MAY): `open`, to make it visible from outside. See §7.
@@ -192,6 +206,7 @@ static:
 Declares properties calculated from other properties. It is optional and MUST be a list of derived properties. Each derived property is a dictionary with:
 
 - `name` (MUST): a safe name, unique among the module properties.
+- `display-name` (MAY): its natural name. See §4.3.
 - `type` (MUST): a type expression.
 - `rules` (MAY): the rules its value must meet. See §5.1.
 - `access` (MAY): `open`, to make it visible from outside. See §7.
@@ -244,6 +259,7 @@ Declares named enumerations. It is optional and MUST be a list of selects. Each 
 
 - `name` (MUST): a safe name, unique among the module properties, structures, and selects. It MUST NOT be `assertion`, `number`, `text`, `list`, or `repeated-list`.
 - `options` (MUST): a non-empty list of unique safe names. They can be reserved words, because an option is always written after the name of its select: `country.no` is an option, and `no` is still an assertion. The only exception is `none`, which MUST NOT be an option, because in `result-by-option` it is the result for an empty value (§4.8).
+- `display-names` (MAY): a dictionary with the natural name of each option (§4.3), which MUST be a text. It MUST have every option of the select exactly once, in any order, and no others.
 
 A select name MAY be used as a type expression (§5), and a value of that type MUST be one of its options. An option is read with the dot separator after the name of its select: `symbol.cross`. The name of the select alone is not a value.
 
@@ -262,6 +278,9 @@ selects:
     options:
       - cross
       - circle
+    display-names:
+      cross: Cross ❌
+      circle: Circle ⭕
 ```
 
 ### 4.10 `structures`
@@ -271,6 +290,7 @@ Declares named groups of typed properties. It is optional and MUST be a list of 
 - `name` (MUST): a safe name, unique among the module's structures and selects.
 - `properties` (MUST): a non-empty list of properties. Each one is a dictionary with:
   - `name` (MUST): a safe name, unique within the structure.
+  - `display-name` (MAY): its natural name. See §4.3.
   - `type` (MUST): a type expression (§5).
   - `rules` (MAY): the rules its value must meet. See §5.1.
 
@@ -1019,7 +1039,7 @@ A formula can be read, but its types are not correct.
 | `type/unknown-property` | A name does not match any property in scope. | `totl` | Name |
 | `type/unknown-member` | The type of the value does not provide that attribute, function, or property. | `5.uppercase` | Member, type |
 | `type/unknown-option` | A select does not have that option. | `player.z` | Option, available options |
-| `type/missing-option` | `results` does not have an option of its select, or `none`. | `results` without `member` | Missing options |
+| `type/missing-option` | `results` does not have an option of its select, or `none`, or `display-names` does not have an option. | `results` without `member` | Missing options |
 | `type/unknown-constructor` | A constructor does not match any structure. | `persn(name: "Ada")` | Name |
 | `type/it-not-available` | `it` is used outside an it expression, `outer-it` outside a nested one, or `accumulated` outside the `step` of `accumulate`. | `it.count` | — |
 | `type/compared-with-itself` | A property is compared with itself. | `it.code = it.code` | Name and, in nested it expressions, `outer-it` as the alternative |

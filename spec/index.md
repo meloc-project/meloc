@@ -62,7 +62,7 @@ Examples: `max-value`, `tic-tac-toe-engine`, `player-name-2`.
 
 The following words are reserved and MUST NOT be used as safe names:
 
-`accumulated`, `and`, `else`, `if`, `it`, `no`, `none`, `not`, `or`, `some`, `then`, `yes`
+`accumulated`, `and`, `else`, `if`, `it`, `no`, `none`, `not`, `or`, `outer-it`, `some`, `then`, `yes`
 
 ### 3.3 Uniqueness
 
@@ -602,7 +602,17 @@ Attributes and functions never modify the original value; they always return a n
 
 Some list functions receive an **it expression** instead of an input. The function iterates over the items, and `it` represents the current item: `list("peach", "raspberry").filter(it.starts-with("p"))` returns `list("peach")`.
 
-Nesting is possible, but each function call introduces its own `it`. Nested expressions shadow the outer one, so an inner `it` never references the `it` of an enclosing call. An input that is not an it expression does not introduce another `it`: in `items.filter(codes.contains(it.code))`, `it` is an item of `items`.
+Nesting is possible, but each function call introduces its own `it`. Nested expressions shadow the outer one, so an inner `it` never references the `it` of an enclosing call. The reserved word `outer-it` represents it instead. An input that is not an it expression does not introduce another `it`: in `items.filter(codes.contains(it.code))`, `it` is an item of `items`.
+
+**Nested lists.** Inside an it expression that is itself inside another one, `outer-it` represents the current item of the outer list. Given `cart` and `prices`, two lists of structures with a `code`, this formula returns how many prices each item of `cart` has:
+
+```meloc
+formula: cart.transform(prices.count-filtered(it.code = outer-it.code))
+```
+
+- `outer-it` only reaches the it expression right outside the current one. `outer-it.outer-it` is not valid.
+- `outer-it` is not available in an it expression that is not inside another one.
+- An item without a match SHOULD NOT go unnoticed. A derived property that counts them with `cart.count-filtered(prices.count-filtered(it.code = outer-it.code) = 0)` and has the rule `max-value: 0` turns them into an error.
 
 **Accumulation.** `accumulate` goes through the list in order and updates a value once per item. It receives two inputs:
 
@@ -641,6 +651,8 @@ Operations are resolved in this order, which parentheses can change:
 5. `or`
 
 `not` denies the whole equality or comparison that follows it: `not 1 = 2` equals `not (1 = 2)` and resolves to `yes`. To deny only the first value, parentheses are needed: `(not a) = b`. They are also mandatory when `not` is on the right side: `a = not b` is not valid, and it MUST be written as `a = (not b)`.
+
+A property MUST NOT be compared with itself, because the result would always be the same: `it.code = it.code` is not valid. This also applies to `it`, `outer-it`, and `accumulated`, and to every comparison operator.
 
 Equalities MUST NOT be chained without parentheses, because it is not clear what is being compared: `a = b = c` is not valid. It can be written as `a = b and b = c` to check that all the values are equal, or as `(a = b) = c` when `c` is an assertion.
 
@@ -682,7 +694,7 @@ Some conditions guarantee that an optional value is not `none`. **Type narrowing
 The only form that narrows a type is `property = some`, alone or joined with other conditions by `and`. The property can be:
 
 - A property of the module, such as `name`.
-- `it`, inside an it expression, or `accumulated`, inside the `step` of `accumulate`.
+- `it` and `outer-it`, inside an it expression, or `accumulated`, inside the `step` of `accumulate`.
 - A property of a structure read from one of the above, such as `author.phone` or `it.note`. Each optional level has to be checked before reading the next one: `it.owner = some and it.owner.phone = some`.
 
 There are three cases.
@@ -990,7 +1002,8 @@ A formula can be read, but its types are not correct.
 | `type/unknown-option` | A select does not have that option. | `player.z` | Option, available options |
 | `type/missing-option` | `results` does not have an option of its select, or `none`. | `results` without `member` | Missing options |
 | `type/unknown-constructor` | A constructor does not match any structure. | `persn(name: "Ada")` | Name |
-| `type/it-not-available` | `it` is used outside an it expression, or `accumulated` outside the `step` of `accumulate`. | `it.count` | — |
+| `type/it-not-available` | `it` is used outside an it expression, `outer-it` outside a nested one, or `accumulated` outside the `step` of `accumulate`. | `it.count` | — |
+| `type/compared-with-itself` | A property is compared with itself. | `it.code = it.code` | Name and, in nested it expressions, `outer-it` as the alternative |
 | `type/missing-input` | A call does not provide a mandatory input. | `5.clamp(1)` | Input |
 | `type/unknown-input` | A call names an input that does not exist. | `5.add(value: 3)` | Input, available inputs |
 | `type/repeated-input` | A call provides the same input twice. | `5.clamp(min: 1, min: 2)` | Input |

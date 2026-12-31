@@ -53,14 +53,14 @@ A **safe name** identifies a module or an element within it. It MUST:
 - Not contain consecutive hyphens.
 - Start with a letter.
 - End with a letter or a digit.
-- Not be a reserved word (§3.2).
+- Not be a reserved word (§3.2), except in the options of a select (§4.9).
 - Be unique within its scope (§3.3).
 
 Examples: `max-value`, `tic-tac-toe-engine`, `player-name-2`.
 
 ### 3.2 Reserved words
 
-The following words are reserved and MUST NOT be used as safe names:
+The following words are reserved and MUST NOT be used as safe names, except in the options of a select (§4.9):
 
 `accumulated`, `and`, `else`, `if`, `it`, `no`, `none`, `not`, `or`, `outer-it`, `some`, `then`, `yes`
 
@@ -243,7 +243,7 @@ Adding an option to a select makes these tables invalid until its result is deci
 Declares named enumerations. It is optional and MUST be a list of selects. Each select is a dictionary with:
 
 - `name` (MUST): a safe name, unique among the module properties, structures, and selects. It MUST NOT be `assertion`, `number`, `text`, `list`, or `repeated-list`.
-- `options` (MUST): a non-empty list of unique safe names.
+- `options` (MUST): a non-empty list of unique safe names. They can be reserved words, because an option is always written after the name of its select: `country.no` is an option, and `no` is still an assertion. The only exception is `none`, which MUST NOT be an option, because in `result-by-option` it is the result for an empty value (§4.8).
 
 A select name MAY be used as a type expression (§5), and a value of that type MUST be one of its options. An option is read with the dot separator after the name of its select: `symbol.cross`. The name of the select alone is not a value.
 

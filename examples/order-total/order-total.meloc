@@ -13,14 +13,14 @@ output:
   type: number
   formula: if subtotal > 100 then subtotal.multiply(0.9) else subtotal
 
-examples:
+tests:
   -
     intention: A big order gets the discount.
     inputs:
       subtotal: 200
-    output: 180
+    expected-output: 180
   -
     intention: An order of exactly 100 € gets no discount.
     inputs:
       subtotal: 100
-    output: 100
+    expected-output: 100

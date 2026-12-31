@@ -85,7 +85,7 @@ The following table summarizes the fields a module may contain.
 | `selects`      | List of selects            | No       |
 | `structures`   | List of structures         | No       |
 | `intention`    | Text                       | No       |
-| `examples`     | List of examples           | No       |
+| `tests`        | List of tests              | No       |
 
 ### 4.1 `doctype`
 
@@ -327,9 +327,9 @@ static:
 
 ### 4.11 `intention`
 
-Declares what an element is for, in the words of its author, so that a person can compare it with what the element does. It is optional and its value MUST be a text. It MAY be present in the module, `output`, and every input, static property, derived property, select, structure, property of a structure, and example.
+Declares what an element is for, in the words of its author, so that a person can compare it with what the element does. It is optional and its value MUST be a text. It MAY be present in the module, `output`, and every input, static property, derived property, select, structure, property of a structure, and test.
 
-An intention never affects the result. The interpreter cannot check that a formula does what its intention says: examples do that (§4.12).
+An intention never affects the result. The interpreter cannot check that a formula does what its intention says: tests do that (§4.12).
 
 Example:
 
@@ -342,38 +342,38 @@ derived:
     formula: if total > 100 then total.multiply(0.1) else 0
 ```
 
-### 4.12 `examples`
+### 4.12 `tests`
 
-Declares cases that the module MUST meet. It is optional and MUST be a list of examples. Each example is a dictionary with:
+Declares the behavior that the module MUST have, as cases with their expected results. It is optional and MUST be a list of tests. Each test is a dictionary with:
 
-- `intention` (MAY): what the example shows. See §4.11.
+- `intention` (MAY): what the test checks. See §4.11.
 - `inputs` (MAY): a dictionary with the name and the value of each input, which follow the same rules as in an execution (§4.5). It is only needed when an input has to be provided.
-- `derived` (MAY): a dictionary with the name and the expected value of some derived properties, including private ones.
-- `output` (MAY): the expected value of the output.
+- `expected-derived` (MAY): a dictionary with the name and the expected value of some derived properties, including private ones.
+- `expected-output` (MAY): the expected value of the output.
 
-An example MUST have `output`, `derived`, or both. Its values are formulas of the type of their property, and can only use static properties. A calculated value meets the example when it equals the expected one (§6.5).
+A test MUST have `expected-output`, `expected-derived`, or both. Its values are formulas of the type of their property, and can only use static properties. A test passes when every calculated value equals the expected one (§6.5).
 
-The interpreter MUST check all the examples during validation, by executing the module with the inputs of each one. **A module that does not meet one of its examples is invalid**, so it cannot be executed.
+The interpreter MUST run all the tests during validation, by executing the module with the inputs of each one. **A module that does not pass one of its tests is invalid**, so it cannot be executed.
 
 Example:
 
 ```meloc
-examples:
+tests:
   -
     intention: An order of exactly 100 € gets no discount.
     inputs:
       total: 100
-    output: 100
+    expected-output: 100
   -
     intention: An order of 200 € gets a discount of 20 €.
     inputs:
       total: 200
-    derived:
+    expected-derived:
       discount: 20
-    output: 180
+    expected-output: 180
 ```
 
-Examples only protect the cases that they describe. Authors SHOULD include the limits of each rule, such as the exact amount from which a discount applies.
+Tests only protect the cases that they describe. Authors SHOULD include the limits of each rule, such as the exact amount from which a discount applies.
 
 ## 5. Types
 
@@ -509,7 +509,7 @@ Native properties and functions:
 - `spaces-collapsed → text`: collapses every run of whitespace into a single space.
 - `split(by: text) → list(text?)`: splits the text into a list of texts. A part may be empty.
 - `starts-with(text: text) → assertion`: whether the text starts with the exact given text.
-- `trimmed → text?`: removes leading and trailing whitespace.
+- `trimmed → text?`: removes leading and trailing whitespace. A text that only has whitespace returns `none`.
 - `uppercase → text`: the text in uppercase.
 
 **Texts that may not be valid.** `as-number` and `as-assertion` return `none` when the text cannot be converted, so the result MUST be checked before using it. Given `code` of type `text`, `code.as-number.multiply(2)` is not valid, even when `code` holds `"12"`: `as-number` returns a `number?`, and `none` has no `multiply`. The error MUST say that the `none` comes from the conversion. The result can be declared as a derived property and checked there:
@@ -612,6 +612,7 @@ Any other sequence that starts with a backslash, such as `\t`, is not valid.
 - `"You are {age} years old."`, where `age` is a `number`: valid.
 - `"Fruits: {fruits}"`, where `fruits` is a `list(text)`: valid; it joins the items, as `fruits.as-text` does.
 - `"Hello, {name}!"`, where `name` is a `text?`: not valid, because `none` has no attributes. `if name = some then "Hello, {name}!" else "Hello!"` is valid (§6.8).
+- `"Hello, {title.trimmed}!"`, where `title` is a `text`: not valid, because `trimmed` returns a `text?`. The result can be declared as a derived property and checked there (§6.8).
 - `"By {author}"`, where `author` is a structure: not valid, because structures have no `as-text`. `"By {author.name}"` is valid.
 
 Quotes inside an interpolation MUST be escaped: `"{name.add(\"!\")}"`. An interpolation MUST NOT be empty or contain another interpolation, and braces that do not belong to an interpolation MUST be escaped.
@@ -710,7 +711,7 @@ Declaration order is free: a property MAY use others that are declared after it.
 - `static`: other static properties.
 - `derived`: static properties, inputs, and other derived properties.
 - `output`: static properties, inputs, and derived properties.
-- `examples`: static properties.
+- `tests`: static properties.
 
 A property MUST NOT depend on itself, either directly or through others: if `a` uses `b` and `b` uses `a`, the module is invalid, even when the formulas would never reach that point during execution.
 
@@ -781,6 +782,19 @@ No other condition narrows a type, even if it also guarantees that the value is 
 - `if name != none then name.count else 0` is invalid: the condition is not `name = some`.
 - `if name = some or is-active then name.count else 0` is invalid: with `or`, `then` may be reached when `name` is `none`.
 - `if title.trimmed = some then title.trimmed.count else 0`, with `title` of type `text`, is invalid: `title.trimmed` is not a property. It can be declared as a derived property first.
+
+The same applies to an optional property. Given `name` of type `text?`, the derived property checks `name`, and the formula that uses it checks the derived property:
+
+```meloc
+derived:
+  -
+    name: clean-name
+    type: text?
+    formula: if name = some then name.trimmed else none
+output:
+  type: text
+  formula: if clean-name = some then "Hello, {clean-name}!" else "Hello!"
+```
 
 #### Execution errors
 
@@ -864,7 +878,7 @@ A module is valid if:
 - The rest of the fields, if present, are valid.
 - All its formulas are correctly typed (§6.8).
 - No property depends on itself (§6.7).
-- It meets all its examples (§4.12).
+- It passes all its tests (§4.12).
 
 The interpreter MUST NOT execute an invalid module. Errors MUST be explicit and deterministic: in the same version of an interpreter, the same module and inputs always return the same error.
 
@@ -928,7 +942,7 @@ Version 0.1.0 is the first MVP of Meloc. It aims to demonstrate that software ca
 - Data flow: `output` and `inputs`.
 - Calculations: `derived` formulas.
 - Type checking of every formula during validation.
-- Intentions, and examples checked during validation.
+- Intentions, and tests run during validation.
 - A console interpreter that validates modules and produces clear, predictable errors.
 
 Anything the interpreter cannot execute MUST be rejected with an explicit error instead of failing silently.
@@ -1032,7 +1046,7 @@ A formula can be read, but its types are not correct.
 | Code | When | Example | Data |
 | --- | --- | --- | --- |
 | `type/mismatch` | A value has a different type from the expected one. | `5.add("3")` | Expected and found types |
-| `type/possibly-none` | An optional value is used where a non-optional one is required. | `title.count`, where `title` is a `text?` | Type, how to check it and, after `as-number` or `as-assertion`, that they returned the `none` |
+| `type/possibly-none` | An optional value is used where a non-optional one is required. | `title.count`, where `title` is a `text?` | Type, how to check it and, after `as-number`, `as-assertion`, `trimmed`, or `replace`, that they returned the `none` |
 | `type/mixed-types` | The items of a list or the branches of an `if` have different types. | `list(1, "a")` | Types found |
 | `type/no-text-form` | A value that contains structures is converted into text. | `"By {author}"`, where `author` is a structure | Structure |
 | `type/not-a-value` | `some` or the name of a select is used as a value. | `player` instead of `player.x` | Name |
@@ -1077,10 +1091,10 @@ The module is well typed, but a value makes a calculation fail.
 | `value/no-exact-root` | The number has no exact root of that degree, and it is not rounded right after it (§5.3). | `2.root(2)` | Number, degree |
 | `value/limit-exceeded` | A value exceeds a limit declared by the interpreter. | `repeated-list(1, 9000000)` | Limit |
 
-### `example`
+### `test`
 
-The module does not do what its examples say. An example with any other error, such as an input that does not exist, returns the code of that error.
+The module does not do what its tests say. A test with any other error, such as an input that does not exist, returns the code of that error.
 
 | Code | When | Example | Data |
 | --- | --- | --- | --- |
-| `example/not-met` | A calculated value is not the expected one. | `output: 3` when the result is `2` | Expected and calculated values, intention |
+| `test/not-passed` | A calculated value is not the expected one. | `expected-output: 3` when the result is `2` | Expected and calculated values, intention |

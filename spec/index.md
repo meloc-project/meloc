@@ -427,13 +427,20 @@ Native properties and functions:
 - `modulo(by: number) → number`: remainder of the division, with the sign of the divisor: `(-7).modulo(3)` returns `2`. A zero divisor is an error.
 - `multiply(number: number) → number`: arithmetic multiplication.
 - `power(of: number) → number`: integer exponentiation; the exponent must be whole. `0.power(0)` returns `1`.
-- `root(degree: number) → number`: exact nth root; the degree must be a positive whole number, and a non-exact root is an error.
+- `root(degree: number) → number`: nth root; the degree must be a positive whole number. A root that is not exact MUST be rounded right after it (see below). The even root of a negative number does not exist, so it is always an error.
 - `round → number`: rounds to the nearest integer. Ties move away from zero: `2.5` returns `3` and `-2.5` returns `-3`.
 - `round-down → number`: rounds down.
 - `round-to(decimal-places: number) → number`: rounds to the given number of decimal places, which must be whole. Ties are resolved as in `round`.
 - `round-up → number`: rounds up.
 - `subtract(number: number) → number`: arithmetic subtraction.
 - `with-thousand-separators → text`: the canonical Meloc number form with the digits of its integer part in groups of three, separated by a space: `-1234567.891` returns `"-1 234 567.891"`. The sign and the decimals do not change.
+
+**Roots that are not exact.** The square root of 2 has endless decimals, so it cannot be kept as an exact value: `2.root(2)` is an error. It is valid when `round`, `round-to`, `round-up`, or `round-down` is called right after it, because the interpreter MUST calculate both as a single operation and round only once:
+
+- `2.root(2).round-to(4)` returns `1.4142`.
+- `2.root(2).add(1).round-to(4)` is not valid, because the root is used before it is rounded. The same happens when the root is rounded in another property.
+
+When the calculation continues, the root SHOULD be rounded first with more decimals than needed, and the result at the end: `2.root(2).round-to(4).multiply(100).round-to(2)` returns `141.42`, while `2.root(2).round-to(2).multiply(100)` returns `141`. The larger the numbers it is multiplied by, the more decimals the root needs.
 
 ### 5.4 Texts
 
@@ -1005,7 +1012,7 @@ The module is well typed, but a value makes a calculation fail.
 | `value/not-whole` | A calculation needs a whole number. | `2.power(0.5)` | Input, value |
 | `value/out-of-range` | An input is outside the values that the function accepts. | `5.clamp(3, 1)` | Input, value, accepted values |
 | `value/position-not-found` | A list does not have that position. | `list(1, 2).get(3)` | Position, number of items |
-| `value/no-exact-root` | The number has no exact root of that degree. | `2.root(2)` | Number, degree |
+| `value/no-exact-root` | The number has no exact root of that degree, and it is not rounded right after it (§5.3). | `2.root(2)` | Number, degree |
 | `value/not-a-number` | A text cannot be read as a number. | `"five".as-number` | Text |
 | `value/not-an-assertion` | A text cannot be read as an assertion. | `"maybe".as-assertion` | Text |
 | `value/limit-exceeded` | A value exceeds a limit declared by the interpreter. | `repeated-list(1, 9000000)` | Limit |

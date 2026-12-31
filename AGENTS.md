@@ -134,7 +134,11 @@ These examples are not intended to define or limit Meloc’s application scope. 
 - Data properties.
 - Operation functions.
 - Action functions.
-- Mutability calls (//).
+- Changes: an action declares in `changes` the new value of each data property. They replace mutability calls (`//`). Every formula sees the data as it was before the action, so the order never matters.
+
+#### Later — No Version Yet
+
+- Explain results (`explain`): the interpreter shows how it reached a result, step by step. It does not change the specification.
 
 ## Specification Changes
 

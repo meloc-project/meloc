@@ -195,7 +195,10 @@ Declares properties calculated from other properties. It is optional and MUST be
 - `type` (MUST): a type expression.
 - `rules` (MAY): the rules its value must meet. See §5.1.
 - `access` (MAY): `open` (default) or `private`. See §7.
-- `formula` (MUST): a formula expression.
+- `formula`: a formula expression.
+- `result-by-option`: a table with one result for each option of a select. See below.
+
+A derived property MUST have either `formula` or `result-by-option`, but not both.
 
 Derived properties are read-only; `access` only controls whether they are visible from outside.
 
@@ -208,6 +211,32 @@ derived:
     type: number
     formula: fruits.count
 ```
+
+#### One result for each option
+
+`result-by-option` declares the value of the property for each option of a select (§4.9). It is a dictionary with:
+
+- `property` (MUST): the name of an input, a static property, or another derived property whose type is a select, optional or not. It is a name, not a formula: `order.kind` is not valid, and it can be declared as a derived property first.
+- `results` (MUST): a dictionary with a formula expression for each option, by its name.
+
+`results` MUST have every option of the select exactly once, in any order, and no others. When that property is optional, `results` MUST also have a result for `none`; otherwise, it MUST NOT have it. Given `kind` of type `customer?`, where `customer` has the options `regular` and `member`:
+
+```meloc
+derived:
+  -
+    name: discount
+    type: number
+    result-by-option:
+      property: kind
+      results:
+        none: 0
+        regular: 0
+        member: 0.05
+```
+
+The type of every result is checked against `type`, but only the result of the current option is calculated.
+
+Adding an option to a select makes these tables invalid until its result is decided. An `if` with the same purpose would silently apply its `else` to the new option, so `result-by-option` SHOULD be used when the value depends on which option it is.
 
 ### 4.9 `selects`
 
@@ -613,7 +642,7 @@ Logic statements use the keywords `if`, `then`, and `else`. All three are mandat
 
 A formula can reference properties in its own scope and in enclosing scopes. It cannot see elements nested inside a sibling property: for example, a module formula cannot reference a structure's property by its bare name, only through a value of that structure, such as `author.name`. Each function call introduces a new scope, and nested `it` expressions shadow outer ones.
 
-Declaration order is free: a property MAY use others that are declared after it. The interpreter MUST calculate each property after the ones that its formula uses. The available properties depend on the field:
+Declaration order is free: a property MAY use others that are declared after it. The interpreter MUST calculate each property after the ones that its formulas use, including the `property` of `result-by-option` (§4.8). The available properties depend on the field:
 
 - `static`: other static properties.
 - `derived`: static properties, inputs, and other derived properties.
@@ -626,7 +655,7 @@ A property MUST NOT depend on itself, either directly or through others: if `a` 
 
 The interpreter MUST determine the type of every formula during validation, without executing it, from the declared types and the signatures of the attributes and functions it uses. Both branches of a logic statement are checked. A formula is invalid when:
 
-- Its type does not match the type expected by its field.
+- Its type does not match the type expected by its field, or the type of its property in `result-by-option`.
 - An input receives a value of a different type.
 - An attribute or function is not provided by the type of the value.
 - An optional value is used where a non-optional one is required.
@@ -762,7 +791,7 @@ The interpreter MUST NOT execute an invalid module. Errors MUST be explicit and 
 Every error MUST include:
 
 - **Code**: one of the codes listed in Appendix B, such as `type/mismatch`.
-- **Place**: the element with the error, such as `derived 'total'`, `input 'age'`, or `output`. An element without a valid name is identified by its position: `inputs, item 2`. When the error does not belong to a specific element, the place is `module`.
+- **Place**: the element with the error, such as `derived 'total'`, `derived 'discount', result 'member'`, `input 'age'`, or `output`. An element without a valid name is identified by its position: `inputs, item 2`. When the error does not belong to a specific element, the place is `module`.
 - **Data**: the information that Appendix B lists for that code.
 
 An error SHOULD also include a message for humans. Its text is free, so that it can be improved or translated: tools MUST rely on the code, not on the message.
@@ -842,6 +871,7 @@ A field does not have the expected form.
 | `field/missing` | A mandatory field is absent. | An input without `type` | Missing field |
 | `field/unknown` | A field does not exist in that place. | `default-value` in an input | Unknown field |
 | `field/empty` | A field has an empty value. | `display-name:` | — |
+| `field/incompatible` | Two fields cannot be used together. | `formula` and `result-by-option` | Both fields |
 | `field/wrong-shape` | A field has a text, list, or dictionary where another one is expected. | `inputs: age` | Expected form |
 | `field/invalid-option` | A field only admits some values and has a different one. | `access: hidden` | Value, valid values |
 | `field/doctype-not-first` | `doctype` is not the first field. | `name` before `doctype` | — |
@@ -908,6 +938,7 @@ A formula can be read, but its types are not correct.
 | `type/unknown-property` | A name does not match any property in scope. | `totl` | Name |
 | `type/unknown-member` | The type of the value does not provide that attribute, function, or property. | `5.uppercase` | Member, type |
 | `type/unknown-option` | A select does not have that option. | `player.z` | Option, available options |
+| `type/missing-option` | `results` does not have an option of its select, or `none`. | `results` without `member` | Missing options |
 | `type/unknown-constructor` | A constructor does not match any structure. | `persn("Ada")` | Name |
 | `type/it-not-available` | `it` is used outside an it expression, or `accumulated` outside the `step` of `accumulate`. | `it.count` | — |
 | `type/missing-input` | A call does not provide a mandatory input. | `5.clamp(1)` | Input |

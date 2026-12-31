@@ -93,7 +93,7 @@ Declares that the document is a Meloc module and indicates which version of this
 
 Its value MUST be a text with the format `meloc@{semver}/module`, where `{semver}` is a complete semantic version with all three numbers (`major.minor.patch`). See §10.
 
-The interpreter MUST declare which specification version it supports and MUST reject modules using an incompatible version with an explicit error.
+The interpreter MUST declare which specification versions it supports, one or more, and MUST reject modules using a version that is not compatible with any of them (§10.1) with an explicit error.
 
 Example:
 
@@ -825,11 +825,13 @@ Implementations have their own release versions, independent from the specificat
 
 ### 10.1 Compatibility
 
-An interpreter MUST accept the modules of every version compatible with the one it supports, and reject the rest (§4.1):
+An interpreter supports at least one version of the specification, and MAY support several. It MUST accept the modules of every version compatible with any of them, and reject the rest (§4.1):
 
-- **Below 1.0**, versions are compatible when only the patch number changes: an interpreter of `0.1.0` accepts `0.1.1`, but not `0.2.0`.
-- **From 1.0**, they are compatible when the major number is the same and the minor number of the module is not higher than the one of the interpreter: an interpreter of `1.2.0` accepts `1.1.0` and `1.2.5`, but not `1.3.0` or `2.0.0`.
+- **Below 1.0**, versions are compatible when only the patch number changes: an interpreter that only supports `0.1.0` accepts `0.1.1`, but not `0.2.0`.
+- **From 1.0**, they are compatible when the major number is the same and the minor number of the module is not higher than the supported one: an interpreter that only supports `1.2.0` accepts `1.1.0` and `1.2.5`, but not `1.3.0` or `2.0.0`.
 - A pre-release, such as `0.2.0-beta`, is only compatible with itself.
+
+An interpreter that supports versions that are not compatible with each other, such as `0.1.0` and `0.2.0`, MUST apply to each module the rules of the version compatible with its `doctype`, and never the ones of another. In this way, supporting a new version does not change what the existing modules return.
 
 A patch version MUST only clarify the specification. It MUST NOT change which modules are valid or what they return.
 
@@ -914,7 +916,7 @@ A version is incorrect or not supported.
 | --- | --- | --- | --- |
 | `version/invalid-doctype` | `doctype` does not have the format `meloc@{semver}/module`. | `meloc@0.1/module` | Value |
 | `version/invalid-version` | `version` is not a complete semantic version. | `version: 1.0` | Value |
-| `version/unsupported` | The specification version is not compatible with the one of the interpreter (§10.1). | `meloc@9.0.0/module` | Requested and supported versions |
+| `version/unsupported` | The specification version is not compatible with any of the ones that the interpreter supports (§10.1). | `meloc@9.0.0/module` | Requested and supported versions |
 
 ### `name`
 

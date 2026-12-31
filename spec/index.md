@@ -23,7 +23,7 @@ Meloc is guided by seven principles: human-first software, data over code, secur
 
 ## 2. Document Format
 
-A Meloc module MUST be a valid [NestedText 3.9b1](https://nestedtext.org/) document encoded in UTF-8. Its top-level value MUST be a dictionary: every key is a **field**, and every field defines a module property.
+A Meloc module MUST be a valid [NestedText 3.8](https://nestedtext.org/) document encoded in UTF-8. Its top-level value MUST be a dictionary: every key is a **field**, and every field defines a module property.
 
 The following constraints apply:
 
@@ -718,7 +718,20 @@ No other condition narrows a type, even if it also guarantees that the value is 
 
 Type checking does not detect errors that depend on the values themselves, such as a division by zero, a list position that does not exist, a text that cannot be read as a number, or a value that does not meet a rule (§5.1). These are reported during execution.
 
-An interpreter MAY limit the size of the values it calculates, such as the items of a list, the length of a text, the digits of a number, or the decimals with which a number is written. It MUST declare those limits and reject the values that exceed them with an explicit error.
+### 6.9 Limits
+
+An interpreter MAY limit the size of modules and of the values it calculates, but it MUST accept at least:
+
+- **Lists**: 100,000 items, including the nested ones.
+- **Texts**: 1,000,000 characters.
+- **Numbers**: 10,000 digits.
+- **Decimals with which a number is written**: 10,000, or 1,000 when they repeat.
+- **Levels of a formula or a type expression**: 100.
+- **Properties of a module**: 1,000, adding up inputs, static properties, and derived properties.
+
+A module that stays within these minimums works in every interpreter. Each interpreter MUST declare its own limits and reject what exceeds them with an explicit error.
+
+Each parenthesis, call, attribute, operation, `if`, or text with interpolations is one level above what it contains: `1.add(2)` has one level, and both `1.add(2).add(3)` and `1.add(2.add(3))` have two. A formula with too many levels SHOULD be divided into several derived properties.
 
 ## 7. Access Control
 
@@ -764,7 +777,7 @@ The interpreter executes a module in this order:
 
 Every valid module has these guarantees, which come from the design of the language:
 
-- **It always ends.** There is no recursion, no property depends on itself (§6.7), and lists are finite. An execution may still be slow or exceed a limit of the interpreter (§6.8).
+- **It always ends.** There is no recursion, no property depends on itself (§6.7), and lists are finite. An execution may still be slow or exceed a limit of the interpreter (§6.9).
 - **It is isolated.** A formula can only use the data of its module. It cannot access files, the network, the clock, or random values.
 - **It is deterministic.** The same module with the same inputs always returns the same result.
 
@@ -774,7 +787,7 @@ A new version of the specification MUST NOT remove any of these guarantees witho
 
 A module is valid if:
 
-- It is a valid NestedText 3.9b1 document.
+- It is a valid NestedText 3.8 document.
 - Its top-level value is a dictionary.
 - It has no empty values or duplicated fields.
 - It has a valid `doctype` field, placed first.
@@ -785,7 +798,7 @@ A module is valid if:
 - No property depends on itself (§6.7).
 - It meets all its examples (§4.12).
 
-The interpreter MUST NOT execute an invalid module. Errors MUST be explicit and deterministic: the same module and inputs always return the same error.
+The interpreter MUST NOT execute an invalid module. Errors MUST be explicit and deterministic: in the same version of an interpreter, the same module and inputs always return the same error.
 
 ### 9.1 Errors
 
@@ -797,7 +810,7 @@ Every error MUST include:
 
 An error SHOULD also include a message for humans. Its text is free, so that it can be improved or translated: tools MUST rely on the code, not on the message.
 
-When there are several errors, the interpreter MUST report at least one of them.
+When there are several errors, the interpreter MUST report at least one of them. Two interpreters MAY report different ones, but both MUST reject the module or its execution.
 
 Codes are stable: changing the meaning of a code or removing it is a breaking change (§10). Errors outside the module, such as a file that does not exist, have no code.
 
@@ -808,7 +821,23 @@ Meloc follows [Semantic Versioning 2.0.0](https://semver.org/). Versions appear 
 - `doctype`: the version of the specification used by the module. It MUST be a complete `major.minor.patch` version.
 - `version`: the version of the module itself. It is optional and independent from the specification version.
 
-While the specification is below 1.0, it is unstable and every version MUST be written in full. Implementations have their own release versions, independent from the specification version.
+Implementations have their own release versions, independent from the specification version.
+
+### 10.1 Compatibility
+
+An interpreter MUST accept the modules of every version compatible with the one it supports, and reject the rest (§4.1):
+
+- **Below 1.0**, versions are compatible when only the patch number changes: an interpreter of `0.1.0` accepts `0.1.1`, but not `0.2.0`.
+- **From 1.0**, they are compatible when the major number is the same and the minor number of the module is not higher than the one of the interpreter: an interpreter of `1.2.0` accepts `1.1.0` and `1.2.5`, but not `1.3.0` or `2.0.0`.
+- A pre-release, such as `0.2.0-beta`, is only compatible with itself.
+
+A patch version MUST only clarify the specification. It MUST NOT change which modules are valid or what they return.
+
+### 10.2 Migration
+
+A version that is not compatible with the previous one MUST be published with a migration guide, which describes each breaking change, how to detect it, and how to adapt a module.
+
+From 1.0, it MUST also be published with a tool that converts modules of the previous version. The converted module MUST return the same results as the original one. When that depends on the intention of the author, the tool MUST point out the place and MUST NOT choose on its own.
 
 ## 11. Implementations
 
@@ -885,7 +914,7 @@ A version is incorrect or not supported.
 | --- | --- | --- | --- |
 | `version/invalid-doctype` | `doctype` does not have the format `meloc@{semver}/module`. | `meloc@0.1/module` | Value |
 | `version/invalid-version` | `version` is not a complete semantic version. | `version: 1.0` | Value |
-| `version/unsupported` | The interpreter does not support the specification version. | `meloc@9.0.0/module` | Requested and supported versions |
+| `version/unsupported` | The specification version is not compatible with the one of the interpreter (§10.1). | `meloc@9.0.0/module` | Requested and supported versions |
 
 ### `name`
 
@@ -924,6 +953,7 @@ A formula cannot be read.
 | `syntax/invalid-interpolation` | An interpolation is empty, nested, or unclosed, or a brace is not escaped. | `"Hello, {}"` | Broken condition |
 | `syntax/ambiguous-operation` | An operation needs parentheses. | `a = b = c`, `a = not b` | Valid alternatives |
 | `syntax/mixed-inputs` | A call mixes positional and named inputs. | `5.clamp(1, max: 3)` | — |
+| `syntax/too-deep` | A formula or a type expression has more levels than the interpreter admits (§6.9). | A formula with 5,000 nested parentheses | Limit |
 
 ### `type`
 

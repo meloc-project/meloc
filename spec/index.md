@@ -174,7 +174,7 @@ Declares immutable properties loaded at the beginning of the execution. It is op
 - `name` (MUST): a safe name, unique among the module properties.
 - `type` (MUST): a type expression.
 - `rules` (MAY): the rules its value must meet. See §5.1.
-- `access` (MAY): `open` (default) or `private`. See §7.
+- `access` (MAY): `open`, to make it visible from outside. See §7.
 - `value` (MUST): a formula expression.
 
 Example:
@@ -194,7 +194,7 @@ Declares properties calculated from other properties. It is optional and MUST be
 - `name` (MUST): a safe name, unique among the module properties.
 - `type` (MUST): a type expression.
 - `rules` (MAY): the rules its value must meet. See §5.1.
-- `access` (MAY): `open` (default) or `private`. See §7.
+- `access` (MAY): `open`, to make it visible from outside. See §7.
 - `formula`: a formula expression.
 - `result-by-option`: a table with one result for each option of a select. See below.
 
@@ -732,14 +732,20 @@ Access control distinguishes two points of view:
 - **Inside**: reading a property from the module's own properties.
 - **Outside**: reading a property from the interpreter or, in future versions, from another module that consumes it as a dependency.
 
-The `access` field MAY be present in static and derived properties and accepts:
+Static and derived properties are **private** by default: they are invisible from outside, as if they did not exist. The `access` field MAY be present in them, and its only value is `open`, which makes the property visible from outside:
 
-| Rule             | Read from outside |
-| ---------------- | ----------------- |
-| `open` (default) | Yes               |
-| `private`        | No                |
+```meloc
+derived:
+  -
+    name: balance
+    access: open
+    type: number
+    formula: income.subtract(total-expenses)
+```
 
-A `private` property is invisible from outside: it behaves as if it did not exist. From inside the module, all properties remain accessible. No property can be modified, either from inside or from outside.
+An open property is part of what the module offers to others. Opening a property later breaks nothing, but closing, renaming, or removing an open one may break whoever reads it.
+
+Inputs and the output are always visible from outside. From inside the module, all properties are accessible. No property can be modified, either from inside or from outside.
 
 ## 8. Module Usage and Life Cycle
 
@@ -749,8 +755,8 @@ During execution, accessible fields are called **properties**. The following pro
 
 - `doctype`, `meloc-version` (extracted from `doctype`), `name`, `display-name`, `intention`, and `version`: always available and not modifiable.
 - Each input property: available and not modifiable.
-- Each static property, unless private: not modifiable.
-- Each derived property, unless private: not modifiable.
+- Each open static property: not modifiable.
+- Each open derived property: not modifiable.
 
 The interpreter executes a module in this order:
 

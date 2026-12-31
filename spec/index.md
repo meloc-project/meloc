@@ -405,7 +405,17 @@ Native properties:
 
 The type is written `number`. It admits any rational number: `5`, `-3`, `8.75`.
 
-Numbers are exact rationals: arithmetic never rounds implicitly, and `1.divide(3)` keeps one third as its exact value. Fractions are not literals; non-terminating decimals are written in canonical repeating form, where `0.3...` means 0.333..., `0.9... = 1`, and `0.09... = 0.1`.
+Numbers are exact rationals: arithmetic never rounds implicitly, and `1.divide(3)` keeps one third as its exact value. Fractions are not literals; decimals that repeat endlessly are written between parentheses, right after the point or after the decimals that do not repeat:
+
+| Division | Written as | Meaning |
+| --- | --- | --- |
+| `1.divide(3)` | `0.(3)` | 0.3333... |
+| `1.divide(6)` | `0.1(6)` | 0.1666... |
+| `16.divide(99)` | `0.(16)` | 0.1616... |
+
+The parentheses belong to the number, so they MUST contain only digits, at least one, and nothing else can go between them and the digits before. `0.16...` is not valid, because it does not say which decimals repeat.
+
+The same value can be read in several forms: `0.(33)` equals `0.(3)`, `0.(9)` equals `1`, and `0.0(9)` equals `0.1`. An interpreter MUST always write the shortest one, so that each number is written in a single way.
 
 Equality is performed in the most natural sense: `5.00 = 5` resolves to `yes`.
 

@@ -8,6 +8,8 @@ Meloc is a small declarative language for rules such as prices, discounts, or el
 
 > 🔬 **Experimental.** Version 0.1.0 is in development and may still change. Do not use it in production.
 
+**[Try it in your browser](https://meloc-project.github.io)**, without installing anything.
+
 ## An example
 
 [`order-total.meloc`](examples/order-total/order-total.meloc)
@@ -49,7 +51,9 @@ error[test/not-passed]: tests, item 2: expected-output: 100 was expected, but th
 
 ## Try it
 
-You need [Rust](https://rust-lang.org/tools/install/) 1.100 or later to build the [interpreter](https://github.com/meloc-project/meloc-interpreter):
+The quickest way is the [web page](https://meloc-project.github.io): change the rule and see what happens. It can also [hide the module and show only a calculator](https://meloc-project.github.io/#app=customer-discount).
+
+To run modules on your computer, you need [Rust](https://rust-lang.org/tools/install/) 1.100 or later to build the [interpreter](https://github.com/meloc-project/meloc-interpreter):
 
 ```bash
 git clone https://github.com/meloc-project/meloc.git

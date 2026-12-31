@@ -152,6 +152,7 @@ _No pending changes._
 
 - **Structures have no native properties or functions, and adding one is a breaking change.** Its name would become reserved, so any module with a structure property of that name would stop being valid (§4.10). It would require a new major version, or a new minor version while the specification is below 1.0.
 - **Arithmetic uses functions, not signs.** Signs are more familiar, but making them safe requires rules that nobody expects from them. Adding them later would break no module, because `+`, `-`, `*`, and `/` are not valid between values today.
+- **Elements with their own fields are declared in lists, with an explicit `name`.** Dictionaries by name were tried on 1 January 2027 and discarded: they are shorter, but a reader could not tell the names of the author from the fields of Meloc without colors. Dictionaries are only for pairs of a name and a value, such as `results` or the `inputs` of a test.
 
 ## Benchmarks
 

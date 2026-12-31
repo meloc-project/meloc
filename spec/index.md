@@ -465,8 +465,6 @@ Native properties and functions:
 - `ends-with(text: text) → assertion`: whether the text ends with the exact given text.
 - `lowercase → text`: the text in lowercase.
 - `replace(occurrence: text, replacement: text?, count: number?) → text?`: replaces all occurrences, or at most `count`; `count: 1` replaces only the first. `count` MUST be a whole number greater than or equal to 1. An empty `replacement` removes the occurrences.
-- `replace-all(occurrence: text, replacement: text?) → text?`: replaces every occurrence.
-- `replace-first(occurrence: text, replacement: text?) → text?`: replaces only the first occurrence.
 - `spaces-collapsed → text`: collapses every run of whitespace into a single space.
 - `split(by: text) → list(text?)`: splits the text into a list of texts. A part may be empty.
 - `starts-with(text: text) → assertion`: whether the text starts with the exact given text.
@@ -498,7 +496,6 @@ Native properties and functions:
 
 - `accumulate(start: U, step: it expression) → U`: the result of updating a value once per item, in order (§6.4).
 - `add(item: T) → list(T)`: a copy with the item appended; the item must match the item type.
-- `as-list → list(T)`: a copy of the list itself.
 - `as-text → text`: joins the items without a separator, converting non-text items. The items cannot be optional or contain structures, which have no `as-text`.
 - `contains(item: T) → assertion`: whether any item equals the given one.
 - `count → number`: the number of items.
@@ -511,7 +508,6 @@ Native properties and functions:
 - `join-as-text(separator: text) → text`: joins the items using the separator, converting non-text items. It has the same restrictions as `as-text`.
 - `lowest → number`: the lowest item. It has the same restriction as `sum`.
 - `replace(occurrence: T, replacement: T, count: number?) → list(T)`: a copy replacing all matches, or at most `count`; `count: 1` replaces only the first match. `count` MUST be a whole number greater than or equal to 1.
-- `replace-all(occurrence: T, replacement: T) → list(T)`: a copy with every match replaced.
 - `reverse → list(T)`: a copy with the items in reverse order.
 - `set(index: number, value: T) → list(T)`: a copy with the value at the given position replaced.
 - `sort-ascending(it expression) → list(T)`: a copy sorted by the number that the it expression gives to each item, lowest first: `items.sort-ascending(it.price)`. Items with the same number keep their order.

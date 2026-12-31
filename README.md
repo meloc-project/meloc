@@ -2,67 +2,92 @@
 
 <img src="logo.png" alt="Meloc Logo" width="100" />
 
-A specification to build software through declarations. Define reusable software modules with rules, states and contracts in plain text over [NestedText](https://nestedtext.org/). The runtime handles execution. You focus on behavior, not implementation.
+**Business rules that anyone can read, and that refuse to run when they break their own examples.**
 
-See the [specification](spec/index.md).
+Meloc is a small declarative language for rules such as prices, discounts, or eligibility. A module is a text file that says what each rule is for, how it is calculated, and which cases it must meet. An interpreter checks all of it before calculating anything.
 
-## What Meloc Does
+> 🔬 **Experimental.** Version 0.1.0 is in development and may still change. Do not use it in production.
 
-Meloc uses modules as its basic unit of software composition and execution, comparable to a class in an object-oriented language or a WASM module. Here are the differences:
+## An example
 
-|                      | Traditional languages    | Meloc                                   |
-| -------------------- | ------------------------ | --------------------------------------- |
-| **Expressions**      | Imperative code          | Declarative formulas and rules          |
-| **Control flow**     | Free                     | Predictable and structured              |
-| **State management** | Free                     | Explicitly declared                     |
-| **Auditability**     | Depends on the code      | A design priority                       |
-| **Efficiency**       | Can be a primary concern | Secondary to clarity and predictability |
-| **Environment**      | Platform dependent       | Modular and runtime-agnostic            |
-
-## Why Meloc?
-
-Meloc deliberately limits how software behavior can be declared. This reduces expressiveness, but makes modules easier to understand, reason about, test, and audit.
-
-Meloc aims to be a good alternative to general-purpose programming languages for most software, while leaving specialized low-level and high-performance use cases to other technologies.
-
-[Read the manifest](manifest.md).
-
-## Minimal example
-
-`hello.meloc`
+[`order-total.meloc`](examples/order-total/order-total.meloc)
 
 ```nestedtext
 doctype: meloc@0.1.0/module
-name: hello
-
-output:
-  type: text
-  formula: "Hello, {person}!"
+name: order-total
 
 inputs:
   -
-    name: person
-    type: text
+    name: subtotal
+    type: number
+    rules:
+      min-value: 0
+
+output:
+  intention: Orders over 100 € get a 10% discount.
+  type: number
+  formula: if subtotal > 100 then subtotal.multiply(0.9) else subtotal
+
+examples:
+  -
+    intention: A big order gets the discount.
+    inputs:
+      subtotal: 200
+    output: 180
+  -
+    intention: An order of exactly 100 € gets no discount.
+    inputs:
+      subtotal: 100
+    output: 100
 ```
 
-A Meloc module does not execute environment-specific instructions such as `print()`. It just outputs data. The environment consuming the module decides what to do with that result.
+Now suppose that a person, or an AI, writes `>=` instead of `>`. The module does not run:
 
-Because Meloc does not prescribe instructions that depend on a specific runtime environment, the same module can be interpreted from a console, web application, game, mobile app, or other environment.
+```text
+error[example/not-met]: examples, item 2: output: it should be 100, but it is 90 (An order of exactly 100 € gets no discount.)
+```
 
-Want to know more? See the whole [specification](spec/index.md).
+## Try it
+
+You need [Rust](https://rust-lang.org/tools/install/) 1.100 or later to build the [interpreter](https://github.com/meloc-project/meloc-interpreter):
+
+```bash
+git clone https://github.com/meloc-project/meloc.git
+git clone https://github.com/meloc-project/meloc-interpreter.git
+cd meloc-interpreter
+cargo run -- ../meloc/examples/order-total/order-total.meloc --input subtotal=200
+```
+
+It returns `180`. Then change the rule, or one of its examples, and run it again.
+
+## What Meloc gives you
+
+- **The intention stays next to the rule.** Whoever reviews a change can compare what the rule does with what it was meant to do.
+- **Examples are part of the module.** They are not tests that somebody has to remember to run.
+- **Errors appear early.** Types and possibly empty values are checked before the module runs, and every input must meet its rules.
+- **Exact numbers.** `0.1.add(0.2)` is `0.3`, and nothing is rounded unless the module says so.
+- **Every module ends, and only sees its own data.** It cannot access files, the network, or the clock, so the same inputs always return the same result.
+
+## What it is not
+
+Meloc is not a general-purpose language. A module takes data and returns data: it does not draw screens, call services, or store anything. The application that uses it does that.
+
+It is deliberately less expressive than Python or Rust, and often longer. The bet is that rules are easier to review this way, by people and by AI agents. **That has not been proven yet.**
+
+## Learn more
+
+- [Specification](spec/index.md): the whole language.
+- [Manifest](manifest.md): the principles behind every decision.
+- [Examples](examples): some of them also in Python, Rust, and Gleam. `tic-tac-toe` needs version 0.2.0, which does not exist yet.
 
 ## Current status
 
-- 🔬 Experimental — MVP in development
-- 📅 v0.1.0 showing that tic-tac-toe works – Spring 2027
-- 📅 Future releases adding storage capabilities — Hopefully winter 2027
-- 📅 Future releases integrating the core interpreter in more environments and implementing more capabilities — Coming Soon
+- **0.1.0, spring 2027:** inputs, calculations, rules, and examples. The specification and the interpreter are being finished.
+- **0.2.0, later:** state and actions, to build things such as a tic-tac-toe game.
 
 ## Contribute
 
-- Report any issue at GitHub ⚠️
-- Test the spec before launch 🚀
-- Collaborate on examples of use 💻
+The most useful thing you can do now is to **write one real rule of yours in Meloc** and [tell us](https://github.com/meloc-project/meloc/issues) where it was confusing, too long, or impossible.
 
 ## License
 

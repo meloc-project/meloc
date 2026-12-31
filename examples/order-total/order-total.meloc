@@ -1,0 +1,26 @@
+doctype: meloc@0.1.0/module
+name: order-total
+
+inputs:
+  -
+    name: subtotal
+    type: number
+    rules:
+      min-value: 0
+
+output:
+  intention: Orders over 100 € get a 10% discount.
+  type: number
+  formula: if subtotal > 100 then subtotal.multiply(0.9) else subtotal
+
+examples:
+  -
+    intention: A big order gets the discount.
+    inputs:
+      subtotal: 200
+    output: 180
+  -
+    intention: An order of exactly 100 € gets no discount.
+    inputs:
+      subtotal: 100
+    output: 100

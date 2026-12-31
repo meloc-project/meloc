@@ -270,7 +270,7 @@ Declares named groups of typed properties. It is optional and MUST be a list of 
 
 - `name` (MUST): a safe name, unique among the module's structures and selects.
 - `properties` (MUST): a non-empty list of properties. Each one is a dictionary with:
-  - `name` (MUST): a safe name, unique within the structure. It MUST NOT be the name of a native property or function of structures, which are listed below.
+  - `name` (MUST): a safe name, unique within the structure.
   - `type` (MUST): a type expression (§5).
   - `rules` (MAY): the rules its value must meet. See §5.1.
 
@@ -282,9 +282,7 @@ A structure that is declared but not used is valid.
 
 Equality compares structures by value, never by reference: two values of the same structure are equal when all their properties are equal, so `person(name: "Ada", age: 36) = person(age: 36, name: "Ada")` resolves to `yes`.
 
-Structures provide one native property:
-
-- `values → list(T)`: the values of all the properties, in declaration order. All the properties MUST have the same type `T`; when any of them is optional, the item type is optional too. Given a structure `expenses` whose properties are all of type `number`, `expenses(housing: 800, food: 300).values.sum` resolves to `1100`.
+Structures have no native properties or functions, so a property can have the name of a native one of another type, such as `count`. To operate on several values of the same kind, they should be declared as a list: given `expenses` of type `list(expense)`, `expenses.transform(it.amount).sum` adds the `amount` of each `expense`.
 
 Example:
 
@@ -899,7 +897,7 @@ The name of an element is not valid.
 | Code | When | Example | Data |
 | --- | --- | --- | --- |
 | `name/invalid` | It is not a safe name. | `name: MaxValue` | Name, broken condition |
-| `name/reserved` | It is a reserved word, a type keyword, or a native name of structures. | `name: none` | Name |
+| `name/reserved` | It is a reserved word or a type keyword. | `name: none` | Name |
 | `name/duplicate` | Another element has the same name in the same scope. | Two inputs named `age` | Name |
 
 ### `declaration`
@@ -938,7 +936,7 @@ A formula can be read, but its types are not correct.
 | --- | --- | --- | --- |
 | `type/mismatch` | A value has a different type from the expected one. | `5.add("3")` | Expected and found types |
 | `type/possibly-none` | An optional value is used where a non-optional one is required. | `title.count`, where `title` is a `text?` | Type, how to check it |
-| `type/mixed-types` | The items of a list, the branches of an `if`, or the properties read by `values` have different types. | `list(1, "a")` | Types found |
+| `type/mixed-types` | The items of a list or the branches of an `if` have different types. | `list(1, "a")` | Types found |
 | `type/no-text-form` | A value that contains structures is converted into text. | `"By {author}"`, where `author` is a structure | Structure |
 | `type/not-a-value` | `some` or the name of a select is used as a value. | `player` instead of `player.x` | Name |
 | `type/unknown-property` | A name does not match any property in scope. | `totl` | Name |

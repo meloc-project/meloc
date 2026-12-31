@@ -15,7 +15,7 @@ derived:
   -
     name: total-expenses
     type: number
-    formula: expenses.values.sum
+    formula: expenses.transform(it.amount).sum
   -
     name: balance
     type: number
@@ -28,12 +28,12 @@ static:
     value: 2000
   -
     name: expenses
-    type: expense
+    type: list(expense)
     value:
-      > expense(
-      >   housing: 800,
-      >   food: 300,
-      >   transport: 100
+      > list(
+      >   expense(name: "Housing", amount: 800),
+      >   expense(name: "Food", amount: 300),
+      >   expense(name: "Transport", amount: 100)
       > )
 
 structures:
@@ -41,11 +41,8 @@ structures:
     name: expense
     properties:
       -
-        name: housing
-        type: number
+        name: name
+        type: text
       -
-        name: food
-        type: number
-      -
-        name: transport
+        name: amount
         type: number

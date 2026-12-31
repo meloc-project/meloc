@@ -146,7 +146,7 @@ _No pending changes._
 
 ### Important Reminders
 
-- **Adding a native property or function to structures is a breaking change.** Its name becomes reserved, so any module with a structure property of that name stops being valid (§4.10). It requires a new major version, or a new minor version while the specification is below 1.0.
+- **Structures have no native properties or functions, and adding one is a breaking change.** Its name would become reserved, so any module with a structure property of that name would stop being valid (§4.10). It would require a new major version, or a new minor version while the specification is below 1.0.
 
 ## Benchmarks
 

@@ -458,6 +458,10 @@ The type is written `text`. It admits any UTF-8 sequence: `Hello, Meloc! 🍑`.
 
 Equality is literal: `"hello" = " hello "` resolves to `no`.
 
+**Unified characters.** Unicode can encode some characters in several ways: `é` can be a single code point (U+00E9), or an `e` followed by an accent (U+0065 and U+0301). Both look the same, so an interpreter MUST write every text in a single form, [NFC](https://www.unicode.org/reports/tr15/), before using it. This includes the texts of the module, the inputs, and the results of formulas, since joining two texts can put a letter next to its accent. Therefore, `"José" = "José"` always resolves to `yes`, no matter how each text was written.
+
+Different characters are not unified, even if they look alike: the Latin `A` and the Cyrillic `А`, or a normal space and a no-break one.
+
 A **character** is what a person sees as one, even when it is encoded as several code points: `"👨‍👩‍👧".count` returns `1`. Formally, it is an extended grapheme cluster, as defined in [UAX #29](https://www.unicode.org/reports/tr29/).
 
 The empty text is another way to write `none`: `""`, and any expression that would produce an empty text, MUST resolve to `none`. Therefore, `"" = none` resolves to `yes`, and only `text?` admits an empty text.

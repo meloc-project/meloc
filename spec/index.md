@@ -761,7 +761,7 @@ No other condition narrows a type, even if it also guarantees that the value is 
 
 #### Execution errors
 
-Type checking does not detect errors that depend on the values themselves, such as a division by zero, a list position that does not exist, a text that cannot be read as a number, or a value that does not meet a rule (§5.1). These are reported during execution.
+Type checking does not detect errors that depend on the values themselves, such as a division by zero, a list position that does not exist, or a value that does not meet a rule (§5.1). These are reported during execution.
 
 ### 6.9 Limits
 

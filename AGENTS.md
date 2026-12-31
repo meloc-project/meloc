@@ -147,6 +147,7 @@ _No pending changes._
 ### Important Reminders
 
 - **Structures have no native properties or functions, and adding one is a breaking change.** Its name would become reserved, so any module with a structure property of that name would stop being valid (§4.10). It would require a new major version, or a new minor version while the specification is below 1.0.
+- **Arithmetic uses functions, not signs.** Signs are more familiar, but making them safe requires rules that nobody expects from them. Adding them later would break no module, because `+`, `-`, `*`, and `/` are not valid between values today.
 
 ## Benchmarks
 

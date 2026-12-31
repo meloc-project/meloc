@@ -1,7 +1,7 @@
 # The Meloc Specification
 
 - **Specification version**: 0.1.0 (MVP, in development)
-- **Last update**: 30 December 2026
+- **Last update**: 31 December 2026
 
 Meloc is a specification for building software through a data-oriented, declarative model. It defines a minimal, human-readable schema for creating complete, self-contained, and portable software modules that humans and AI agents can understand, verify, and maintain.
 
@@ -218,7 +218,7 @@ Declares named enumerations. It is optional and MUST be a list of selects. Each 
 
 A select name MAY be used as a type expression (§5), and a value of that type MUST be one of its options. An option is read with the dot separator after the name of its select: `symbol.cross`. The name of the select alone is not a value.
 
-Two options are equal when they are the same option of the same select: an option never equals a text or an option of another select.
+Two options are equal when they are the same option. An option MUST NOT be compared with a text or with an option of another select (§6.5): `symbol.cross = "cross"` is not valid.
 
 Options provide one native property:
 
@@ -586,8 +586,10 @@ formula:
 ### 6.5 Operations
 
 - **Logic**: `and`, `or`, `not`. They only work with assertions.
-- **Equality**: `=`, `!=`. They work with any value, including `none` and `some`.
+- **Equality**: `=`, `!=`. Both sides MUST have the same type, whether optional or not, and any value can be compared with `none` and `some`.
 - **Comparison**: `>`, `>=`, `<=`, `<`. They only work with numbers.
+
+An equality between different types could never resolve to `yes`, so it is an error instead of a silent `no`: `1 = "1"` is not valid. A `T` can be compared with a `T?`, also inside lists: `list(1, none) = list(1, 2)` resolves to `no`.
 
 Operations are resolved in this order, which parentheses can change:
 
@@ -599,7 +601,7 @@ Operations are resolved in this order, which parentheses can change:
 
 `not` denies the whole equality or comparison that follows it: `not 1 = 2` equals `not (1 = 2)` and resolves to `yes`. To deny only the first value, parentheses are needed: `(not a) = b`. They are also mandatory when `not` is on the right side: `a = not b` is not valid, and it MUST be written as `a = (not b)`.
 
-Equalities MUST NOT be chained without parentheses, because it is not clear what is being compared: `a = b = c` is not valid. It can be written as `(a = b) = c`, or as `a = b and b = c` to check that all the values are equal.
+Equalities MUST NOT be chained without parentheses, because it is not clear what is being compared: `a = b = c` is not valid. It can be written as `a = b and b = c` to check that all the values are equal, or as `(a = b) = c` when `c` is an assertion.
 
 `and` and `or` only calculate their right side when the left one does not decide the result: `no and 1.divide(0) = 1` resolves to `no`. The types of both sides are always checked (§6.8).
 
@@ -628,6 +630,7 @@ The interpreter MUST determine the type of every formula during validation, with
 - An input receives a value of a different type.
 - An attribute or function is not provided by the type of the value.
 - An optional value is used where a non-optional one is required.
+- An equality compares values of different types.
 
 A value of type `T` is valid where `T?` is expected, but not the other way around. The attributes and functions of `T` are not available on `T?`: if `name` is `text?`, `name.count` is invalid even when `name` holds a text during execution.
 

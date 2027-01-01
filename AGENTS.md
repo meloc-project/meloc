@@ -194,3 +194,13 @@ Decisions tested together: `""` and `list()` equal `none`, and there is no `defa
 - **Possible cost:** with `""` and `list()` as `none`, both models wrote 11-12% more tokens. With so few runs, this is only a hint.
 - **Decision: keep them, by judgment and not by evidence.** There is a single way to write "empty", there are fewer rules to learn, and adding `default-value` later breaks no module. This is an exception to the rule above, because the result is neutral, not negative.
 - **Not tested:** large modules, successive changes over time, models from other providers, and human authors. The pricing engine is a good scenario to test them again.
+
+#### Tested: A Guide for AI Agents (1 January 2027)
+
+Question tested: whether agents need a guide, or a section of the specification with a working method, or the specification is enough.
+
+- **Result: the specification is enough.** Claude Sonnet 5.6 wrote 90 modules, 30 per variant, and all were correct at the first attempt, with no untested cases. Every variant also asked for the missing data whenever a request had a gap.
+- **The guide and the method only added questions.** They asked in 7 and 6 of 15 complete requests, and the specification alone in none. Most of those questions were reasonable, because the requests did not settle every case.
+- **Possible cost:** the guide alone needed about 4 times fewer tokens to read than the specification.
+- **Decision: there is no guide for agents, and the method is not added to the specification.** The rules to decide were set before running the test.
+- **Not tested:** large modules, smaller models, and models from other providers. The tasks were too easy to compare correctness.

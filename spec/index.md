@@ -449,6 +449,8 @@ Native properties:
 
 - `as-text → text`: converts the value into text (`no` → `"no"`).
 
+**Names.** The name of an assertion SHOULD read as a question that is answered with yes or no, and start with a word such as `is`, `has`, or `can`: `is-member`, `has-fever`, `can-edit`. Otherwise, a formula does not show what the property holds: `fever` could also be a temperature.
+
 ### 5.3 Numbers
 
 The type is written `number`. It admits any rational number: `5`, `-3`, `8.75`. Numbers MUST NOT be written with zeros at the beginning: `007` is not valid, but `0.5` is.

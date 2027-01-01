@@ -78,6 +78,13 @@ Meloc is not a general-purpose language. A module takes data and returns data: i
 
 It is deliberately less expressive than Python or Rust, and often longer. The bet is that rules are easier to review this way, by people and by AI agents. **That has not been proven yet.**
 
+Meloc does not have some things that you may expect:
+
+- **Dates:** there is no type for them. A module can receive a number of days that the application has already counted.
+- **Percentages:** 10% is written `0.1`.
+- **Units:** a number does not know whether it is euros or kilos, so Meloc does not notice if you add them together. Say it in the name: `weight-kg`.
+- **Imports:** a module cannot use another one.
+
 ## Learn more
 
 - [Specification](spec/index.md): the whole language.

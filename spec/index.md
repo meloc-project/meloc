@@ -375,6 +375,24 @@ tests:
 
 Tests only protect the cases that they describe. Authors SHOULD include the limits of each rule, such as the exact amount from which a discount applies.
 
+#### Untested cases
+
+A module that passes its tests may still have cases that no test describes. The interpreter MUST be able to list them when it is asked to, so that anyone can know how far the tests of a module go. In the formulas of `derived` and `output`, these are the untested cases:
+
+- **Conditions:** the condition of an `if` that is never `yes`, or never `no`.
+- **Limits:** a comparison with `>`, `>=`, `<`, or `<=` that is never calculated with both sides equal.
+- **Options:** an option of `result-by-option` that is never used, including `none` when it is possible.
+- **Calculations:** a condition or a comparison that is never calculated, such as the right side of an `and` whose left side is always `no`.
+- **Results:** a formula whose result is not checked by any test.
+
+A formula only counts as tested when a test checks its result, either directly or through other properties that use it. Inside an `it` expression, it is enough that one of the items meets the case.
+
+The cases inside a branch or an option that is never used MUST NOT be listed, because they are only a consequence. Each case MUST include its place, as in errors (§9.1), and the condition, comparison, or option that it refers to.
+
+Untested cases are not errors: the module is valid, and its execution MUST NOT depend on them. Some of them may be impossible, such as a limit that the rules of an input do not allow. Having none does not prove that a module is correct, only that its tests describe all these cases.
+
+In the example above, without its first test, the formula `if total > 100 then total.multiply(0.1) else 0` would have two untested cases: a `total` that is not greater than 100, and a `total` of exactly 100.
+
 ## 5. Types
 
 Properties and outputs declare their type with a **type expression**. Types constrain the values a property may hold at any moment.

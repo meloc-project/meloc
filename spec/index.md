@@ -339,6 +339,8 @@ Declares what an element is for, in the words of its author, so that a person ca
 
 An intention never affects the result. The interpreter cannot check that a formula does what its intention says: tests do that (§4.12).
 
+When an element follows something written elsewhere, such as a law, a contract, or a price list, its intention SHOULD say where, so that a person can compare both: `Orders over 100 € get a 10% discount (price list of 2027, page 3).`
+
 Example:
 
 ```meloc

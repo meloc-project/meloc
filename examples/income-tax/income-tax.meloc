@@ -1,0 +1,66 @@
+doctype: meloc@0.1.0/module
+name: income-tax
+
+output:
+  intention: Each part of the income only pays the rate of its own bracket.
+  type: number
+  formula:
+    > brackets.transform(
+    >   if income <= it.from then 0
+    >   else if it.up-to = some and income > it.up-to
+    >     then it.up-to.subtract(it.from).multiply(it.rate)
+    >   else income.subtract(it.from).multiply(it.rate)
+    > ).sum
+
+inputs:
+  -
+    name: income
+    type: number
+    rules:
+      min-value: 0
+
+static:
+  -
+    name: brackets
+    intention:
+      > The brackets are invented. In a real module, this would say which law
+      > they come from.
+    type: list(bracket)
+    value:
+      > list(
+      >   bracket(from: 0, up-to: 10000, rate: 0),
+      >   bracket(from: 10000, up-to: 30000, rate: 0.2),
+      >   bracket(from: 30000, rate: 0.4)
+      > )
+
+structures:
+  -
+    name: bracket
+    properties:
+      -
+        name: from
+        type: number
+      -
+        name: up-to
+        intention: The last bracket has no upper limit.
+        type: number?
+      -
+        name: rate
+        type: number
+
+tests:
+  -
+    intention: An income of exactly 10000 € pays nothing.
+    inputs:
+      income: 10000
+    expected-output: 0
+  -
+    intention: At the end of the second bracket, only 20000 € pay 20%.
+    inputs:
+      income: 30000
+    expected-output: 4000
+  -
+    intention: The last 10000 € pay 40%, and the rest pays the same as before.
+    inputs:
+      income: 40000
+    expected-output: 8000

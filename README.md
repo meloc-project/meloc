@@ -2,9 +2,9 @@
 
 <img src="logo.png" alt="Meloc Logo" width="100" />
 
-**Business rules that anyone can read, and that refuse to run when they fail their own tests.**
+**A declarative language for software that refuses to run when it fails its own tests.**
 
-Meloc is a small declarative language for rules such as prices, discounts, or eligibility. A module is a text file that says what each rule is for, how it is calculated, and which tests it must pass. An interpreter checks all of it before calculating anything.
+Meloc describes data and calculations instead of steps. A module is a text file that says what each result is for, how it is calculated, and which tests it must pass. An interpreter checks all of it before calculating anything.
 
 > 🔬 **Experimental.** Version 0.1.0 is in development and may still change. Do not use it in production.
 

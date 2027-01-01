@@ -531,6 +531,7 @@ Native properties and functions:
 - `as-number → number?`: reads a text written like a number in a formula, with an optional `-` sign, such as `"-8.75"`. It returns `none` for any other text, including `"5."`, `"+5"`, and any text with whitespace (see below). Unlike in a formula, zeros at the beginning are valid, because they are common in dates and times: `"05"` returns `5`.
 - `as-text → text`: the text itself.
 - `capitalized → text`: uppercases the first letter and leaves the rest unchanged.
+- `comes-before(text: text) → assertion`: whether the text goes before the given one in alphabetical order (see below). Two equal texts return `no`.
 - `contains(text: text) → assertion`: whether the text contains the exact given text.
 - `count → number`: the number of characters.
 - `ends-with(text: text) → assertion`: whether the text ends with the exact given text.
@@ -557,6 +558,18 @@ derived:
 ```
 
 In a list, the texts that are not valid can be removed after converting them: `codes.transform(it.as-number).filter(it = some)`. When a value must always be a number, its input SHOULD be declared as a `number`, so that the interpreter rejects anything else.
+
+**Alphabetical order.** `comes-before`, `sort-ascending`, and `sort-descending` (§5.5) follow a single order, the same for every language, so that a module always returns the same result. The first difference between two texts decides, and a text goes before the longer ones that start with it:
+
+- **Groups:** whitespace goes first, then signs, numbers, and letters.
+- **Vowels:** in the Latin alphabet, `a`, `e`, `i`, `o`, `u`, and `y` with any diacritic (U+0300 to U+036F) equal the vowel: `á`, `à`, `â`, `ä`, `å`, and `ą` equal `a`, so `"Ángel".comes-before("bea")` returns `yes`. Their diacritics only break ties, and the vowel without them goes first.
+- **Consonants:** a Latin consonant with diacritics is another letter, right after the consonant without them: `n`, `ñ`, `o`. This includes `đ`, `ħ`, `ł`, and `ŧ`.
+- **Uppercase:** it equals lowercase, and `ß` equals `ss`.
+- **The rest:** the other characters follow the order of their code points, after converting them to lowercase. Therefore, `æ`, `ø`, and the letters of other alphabets go after `z`, and their diacritics only break ties.
+
+Only when two texts are equal by these rules, the one without diacritics at the first difference goes first and, after that, the one in lowercase: `maria`, `Maria`, `María`. The different diacritics of a letter follow the order of their code points: `à`, `á`, `â`, `ä`, `å`, `ą`.
+
+This order cannot be the one of every language: in French, `François` goes before `Franco`, but here `ç` goes after `c`. Digits are compared one by one, so `"10"` goes before `"9"`; numbers written as texts SHOULD be converted with `as-number` to sort them.
 
 ### 5.5 Lists
 
@@ -597,8 +610,8 @@ Native properties and functions:
 - `replace(occurrence: T, replacement: T, count: number?) → list(T)`: a copy replacing all matches, or at most `count`; `count: 1` replaces only the first match. `count` MUST be a whole number greater than or equal to 1.
 - `reverse → list(T)`: a copy with the items in reverse order.
 - `set(index: number, value: T) → list(T)`: a copy with the value at the given position replaced.
-- `sort-ascending(it expression) → list(T)`: a copy sorted by the number that the it expression gives to each item, lowest first: `items.sort-ascending(it.price)`. Items with the same number keep their order.
-- `sort-descending(it expression) → list(T)`: like `sort-ascending`, but highest first. Items with the same number also keep their order, so it does not equal `sort-ascending` followed by `reverse`.
+- `sort-ascending(it expression) → list(T)`: a copy sorted by the number or the text that the it expression gives to each item: numbers go from lowest to highest, as in `items.sort-ascending(it.price)`, and texts in alphabetical order (§5.4), as in `items.sort-ascending(it.name)`. Items with the same number or text keep their order.
+- `sort-descending(it expression) → list(T)`: like `sort-ascending`, but in the opposite direction. Items with the same number or text also keep their order, so it does not equal `sort-ascending` followed by `reverse`.
 - `sum → number`: the sum of all items. The item type MUST be `number`: a `list(number?)` is not valid.
 - `transform(it expression) → list(U)`: a list produced by transforming each item; `U` is the type of the it expression.
 
@@ -753,7 +766,7 @@ formula:
 
 - **Logic**: `and`, `or`, `not`. They only work with assertions.
 - **Equality**: `=`, `!=`. Both sides MUST have the same type, whether optional or not, and any value can be compared with `none` and `some`.
-- **Comparison**: `>`, `>=`, `<=`, `<`. They only work with numbers.
+- **Comparison**: `>`, `>=`, `<=`, `<`. They only work with numbers. For texts, `comes-before` says which one goes first in alphabetical order (§5.4).
 
 An equality between different types could never resolve to `yes`, so it is an error instead of a silent `no`: `1 = "1"` is not valid. A `T` can be compared with a `T?`, also inside lists: `list(1, none) = list(1, 2)` resolves to `no`.
 

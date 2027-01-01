@@ -32,13 +32,6 @@ derived:
     type: number
     formula: board.count-filtered(it = some).add(1)
 
-selects:
-  -
-    name: player
-    options:
-      - x
-      - o
-
 static:
   -
     name: line-positions
@@ -55,6 +48,13 @@ data:
     name: board
     type: list(player?)
     initial-value: repeated-list(none, 9)
+
+selects:
+  -
+    name: player
+    options:
+      - x
+      - o
 
 actions:
   -

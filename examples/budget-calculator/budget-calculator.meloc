@@ -13,13 +13,13 @@ output:
 
 derived:
   -
-    name: total-expenses
-    type: number
-    formula: expenses.transform(it.amount).sum
-  -
     name: balance
     type: number
     formula: income.subtract(total-expenses)
+  -
+    name: total-expenses
+    type: number
+    formula: expenses.transform(it.amount).sum
 
 static:
   -
@@ -51,6 +51,6 @@ tests:
   -
     intention: The balance is what is left after paying every expense.
     expected-derived:
-      total-expenses: 1200
       balance: 800
+      total-expenses: 1200
     expected-output: "Income: 2000\nTotal expenses: 1200\nBalance: 800\n"

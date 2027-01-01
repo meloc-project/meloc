@@ -30,7 +30,7 @@ The following constraints apply:
 - Empty values, including empty lists and dictionaries, and duplicated fields MUST NOT appear.
 - Comments start with `#`.
 - `doctype` MUST be the first field (see §4.1).
-- Field order is otherwise free.
+- Field order is otherwise free, although there is a recommended one (§4).
 
 When hosted in a file system, a module MUST use the `.meloc` file extension, and the corresponding MIME type is `application/vnd.meloc`.
 
@@ -86,6 +86,14 @@ The following table summarizes the fields a module may contain.
 | `structures`   | List of structures         | No       |
 | `intention`    | Text                       | No       |
 | `tests`        | List of tests              | No       |
+
+The order of the fields never affects the result, but a module SHOULD be written from what it does to how it does it, so that a person can read it from top to bottom:
+
+- `output` SHOULD be the first field after those that describe the module, such as `name` or `intention`.
+- Each of the other fields SHOULD go after those that use it. What is used last goes last: if `output` uses one static property, and a derived property uses another one, `static` goes after `derived`. Selects and structures are used by the properties that have their types.
+- `tests` SHOULD be the last field.
+
+The properties of a field SHOULD follow the same order: each one after those that use it, and the rest in the order in which they are mentioned. The interpreter MUST NOT reject a module because of its order, except for `doctype` (§4.1).
 
 ### 4.1 `doctype`
 
@@ -307,6 +315,12 @@ Structures have no native properties or functions, so a property can have the na
 Example:
 
 ```meloc
+static:
+  -
+    name: author
+    type: person
+    value: person(name: "Ada", age: 36)
+
 structures:
   -
     name: person
@@ -317,12 +331,6 @@ structures:
       -
         name: age
         type: number
-
-static:
-  -
-    name: author
-    type: person
-    value: person(name: "Ada", age: 36)
 ```
 
 ### 4.11 `intention`
@@ -535,13 +543,13 @@ Native properties and functions:
 ```meloc
 derived:
   -
-    name: quantity
-    type: number?
-    formula: code.as-number
-  -
     name: message
     type: text
     formula: if quantity = some then "Twice is {quantity.multiply(2)}" else "Write a number"
+  -
+    name: quantity
+    type: number?
+    formula: code.as-number
 ```
 
 In a list, the texts that are not valid can be removed after converting them: `codes.transform(it.as-number).filter(it = some)`. When a value must always be a number, its input SHOULD be declared as a `number`, so that the interpreter rejects anything else.
@@ -611,17 +619,18 @@ A property SHOULD NOT return a false value, such as a price of `0` or `-1`, to s
 For example, a parcel that is too heavy has no price:
 
 ```meloc
+output:
+  type: quote
+  formula:
+    > if weight <= 0 then quote(problem: rejection.no-weight)
+    > else if weight > 30 then quote(problem: rejection.too-heavy)
+    > else if weight > 10 then quote(price: 12)
+    > else quote(price: 5)
+
 inputs:
   -
     name: weight
     type: number
-
-selects:
-  -
-    name: rejection
-    options:
-      - no-weight
-      - too-heavy
 
 structures:
   -
@@ -634,13 +643,12 @@ structures:
         name: problem
         type: rejection?
 
-output:
-  type: quote
-  formula:
-    > if weight <= 0 then quote(problem: rejection.no-weight)
-    > else if weight > 30 then quote(problem: rejection.too-heavy)
-    > else if weight > 10 then quote(price: 12)
-    > else quote(price: 5)
+selects:
+  -
+    name: rejection
+    options:
+      - no-weight
+      - too-heavy
 ```
 
 With a `weight` of 31, it returns `quote(price: none, problem: rejection.too-heavy)`. Nothing prevents a formula from returning both a price and a problem, or neither of them, so each case SHOULD have a test (§4.12).
@@ -831,13 +839,13 @@ formula: if limit = some and requested > limit then "Too many" else "Allowed"
 ```meloc
 derived:
   -
-    name: known-names
-    type: list(text)?
-    formula: names.filter(it = some)
-  -
     name: lengths
     type: list(number)?
     formula: if known-names = some then known-names.transform(it.count) else none
+  -
+    name: known-names
+    type: list(text)?
+    formula: names.filter(it = some)
 ```
 
 `it.count` is valid because every remaining item is a `text`. Without the filter, `names.transform(it.count)` is invalid. When only the number of matches is needed, `names.count-filtered(it = some)` returns it directly. Checking a property of `it` does not change the type of the items: `items.filter(it.note = some)` still returns items whose `note` is a `text?`.
@@ -851,14 +859,15 @@ No other condition narrows a type, even if it also guarantees that the value is 
 The same applies to an optional property. Given `name` of type `text?`, the derived property checks `name`, and the formula that uses it checks the derived property:
 
 ```meloc
+output:
+  type: text
+  formula: if clean-name = some then "Hello, {clean-name}!" else "Hello!"
+
 derived:
   -
     name: clean-name
     type: text?
     formula: if name = some then name.trimmed else none
-output:
-  type: text
-  formula: if clean-name = some then "Hello, {clean-name}!" else "Hello!"
 ```
 
 #### Execution errors

@@ -18,17 +18,17 @@ Meloc is a small declarative language for rules such as prices, discounts, or el
 doctype: meloc@0.1.0/module
 name: order-total
 
+output:
+  intention: Orders over 100 € get a 10% discount.
+  type: number
+  formula: if subtotal > 100 then subtotal.multiply(0.9) else subtotal
+
 inputs:
   -
     name: subtotal
     type: number
     rules:
       min-value: 0
-
-output:
-  intention: Orders over 100 € get a 10% discount.
-  type: number
-  formula: if subtotal > 100 then subtotal.multiply(0.9) else subtotal
 
 tests:
   -

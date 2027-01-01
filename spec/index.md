@@ -1,7 +1,7 @@
 # The Meloc Specification
 
 - **Specification version**: 0.1.0 (MVP, in development)
-- **Last update**: 31 December 2026
+- **Last update**: 1 January 2027
 
 Meloc is a specification for building software through a data-oriented, declarative model. It defines a minimal, human-readable schema for creating complete, self-contained, and portable software modules that humans and AI agents can understand, verify, and maintain.
 
@@ -152,6 +152,8 @@ Declares the data the module receives when executed. It is optional and MUST be 
 - `rules` (MAY): the rules its value must meet. See §5.1.
 
 Input properties are read-only and have no `access` field. The interpreter provides their values when the module is executed. A non-optional input MUST receive a value, and no input can be provided more than once. An optional input may be omitted, in which case its value is `none`: omitting it and providing `none` are equivalent.
+
+The values provided from outside are written as in a formula: `5`, `"Ada"` with its quotes, `yes`, `none`, `symbol.cross`, `list(1, 2)`, or `person(name: "Ada", age: 36)`. They MUST be values: names of properties, operations, functions, and interpolations are not valid, so that nobody can read a private property (§7) through an input. The constructors of lists and structures are valid when everything inside them is. An interface for people, such as a form, MAY ask for the values in another way and convert them.
 
 Example:
 
@@ -355,7 +357,7 @@ derived:
 Declares the behavior that the module MUST have, as cases with their expected results. It is optional and MUST be a list of tests. Each test is a dictionary with:
 
 - `intention` (MAY): what the test checks. See §4.11.
-- `inputs` (MAY): a dictionary with the name and the value of each input, which follow the same rules as in an execution (§4.5). It is only needed when an input has to be provided.
+- `inputs` (MAY): a dictionary with the name and the value of each input, which follow the same rules as in an execution (§4.5), except that they can be formulas (see below). It is only needed when an input has to be provided.
 - `expected-derived` (MAY): a dictionary with the name and the expected value of some derived properties, including private ones.
 - `expected-output` (MAY): the expected value of the output.
 
@@ -449,7 +451,7 @@ Native properties:
 
 ### 5.3 Numbers
 
-The type is written `number`. It admits any rational number: `5`, `-3`, `8.75`.
+The type is written `number`. It admits any rational number: `5`, `-3`, `8.75`. Numbers MUST NOT be written with zeros at the beginning: `007` is not valid, but `0.5` is.
 
 Numbers are exact rationals: arithmetic never rounds implicitly, and `1.divide(3)` keeps one third as its exact value. Fractions are not literals; decimals that repeat endlessly are written between parentheses, right after the point or after the decimals that do not repeat:
 
@@ -478,15 +480,15 @@ Native properties and functions:
 - `as-text → text`: the canonical Meloc number form as text.
 - `clamp(min: number, max: number) → number`: limits the value to an inclusive range; `min` cannot be greater than `max`.
 - `divide(by: number) → number`: exact division; division by zero is an error.
-- `is-even → assertion`: whether the number is even.
+- `is-even → assertion`: whether the number is even. A number with decimals is neither even nor odd.
 - `is-odd → assertion`: whether the number is odd.
 - `modulo(by: number) → number`: remainder of the division, with the sign of the divisor: `(-7).modulo(3)` returns `2`. A zero divisor is an error.
 - `multiply(number: number) → number`: arithmetic multiplication.
-- `power(of: number) → number`: integer exponentiation; the exponent must be whole. `0.power(0)` returns `1`.
+- `power(of: number) → number`: integer exponentiation; the exponent must be whole. A negative one divides: `2.power(-2)` returns `0.25`, and it is an error when the base is zero. `0.power(0)` returns `1`.
 - `root(degree: number) → number`: nth root; the degree must be a positive whole number. A root that is not exact MUST be rounded right after it (see below). The even root of a negative number does not exist, so it is always an error.
 - `round → number`: rounds to the nearest integer. Ties move away from zero: `2.5` returns `3` and `-2.5` returns `-3`.
 - `round-down → number`: rounds down.
-- `round-to(decimal-places: number) → number`: rounds to the given number of decimal places, which must be whole. Ties are resolved as in `round`.
+- `round-to(decimal-places: number) → number`: rounds to the given number of decimal places, which must be whole. A negative number of places rounds to tens, hundreds, and so on: `1234.round-to(-2)` returns `1200`. Ties are resolved as in `round`.
 - `round-up → number`: rounds up.
 - `subtract(number: number) → number`: arithmetic subtraction.
 
@@ -509,6 +511,8 @@ Different characters are not unified, even if they look alike: the Latin `A` and
 
 A **character** is what a person sees as one, even when it is encoded as several code points: `"👨‍👩‍👧".count` returns `1`. Formally, it is an extended grapheme cluster, as defined in [UAX #29](https://www.unicode.org/reports/tr29/).
 
+Characters are never divided: `contains`, `starts-with`, `ends-with`, `replace`, and `split` only find whole ones, so `"👨‍👩‍👧".contains("👨")` returns `no`. The only exception is the line break of Windows, `\r\n`, where `\n` is also found, because `\r` cannot be written in a formula.
+
 The empty text is another way to write `none`: `""`, and any expression that would produce an empty text, MUST resolve to `none`. Therefore, `"" = none` resolves to `yes`, and only `text?` admits an empty text.
 
 Rules:
@@ -524,7 +528,7 @@ Native properties and functions:
 - `add(text: text) → text`: concatenates a text at the end.
 - `as-assertion → assertion?`: reads a `yes`/`no` text as an assertion, or returns `none` for any other text (see below).
 - `as-list → list(text)`: the list of one-character texts.
-- `as-number → number?`: reads a text written like a number in a formula, with an optional `-` sign, such as `"-8.75"`. It returns `none` for any other text, including `"5."`, `"+5"`, and any text with whitespace (see below).
+- `as-number → number?`: reads a text written like a number in a formula, with an optional `-` sign, such as `"-8.75"`. It returns `none` for any other text, including `"5."`, `"+5"`, and any text with whitespace (see below). Unlike in a formula, zeros at the beginning are valid, because they are common in dates and times: `"05"` returns `5`.
 - `as-text → text`: the text itself.
 - `capitalized → text`: uppercases the first letter and leaves the rest unchanged.
 - `contains(text: text) → assertion`: whether the text contains the exact given text.
@@ -696,7 +700,7 @@ A bare safe name references a property in scope. Property names are resolved bef
 
 Attributes and functions are accessed with the dot separator (`.`): `some-list.count`.
 
-Functions receive inputs between parentheses, separated by commas. Attributes have no inputs and MUST NOT be followed by parentheses: `1.round()` is not valid. Inputs may be passed positionally or by name, except in the constructors of structures, which only accept names (§4.10):
+Functions receive inputs between parentheses, separated by commas. There MUST NOT be a comma after the last one, and the same applies to constructors: `list(1, 2,)` is not valid. Attributes have no inputs and MUST NOT be followed by parentheses: `1.round()` is not valid. Inputs may be passed positionally or by name, except in the constructors of structures, which only accept names (§4.10):
 
 - Positional: `fruits.set(1, "Peach")`
 - Named: `fruits.set(index: 1, value: "Peach")`
@@ -772,6 +776,8 @@ Equalities MUST NOT be chained without parentheses, because it is not clear what
 ### 6.6 Logic statements
 
 Logic statements use the keywords `if`, `then`, and `else`. All three are mandatory: `if some-list.count = 1 then "Hello" else none`. They are expressions, not block statements, and may be nested.
+
+Inside an operation, or before an attribute or a function, an `if` MUST be between parentheses, because otherwise it would not be clear where it ends: `is-open and (if is-member then yes else has-ticket)`. It does not need them as an input of a function, an item of a list, or a part of another `if`.
 
 When an `if` has several cases, each one SHOULD be on its own line, starting with `if`, `else if`, or `else`, as in the example of §5.6. It is read from top to bottom, and the first condition that is met decides the result.
 
@@ -1181,7 +1187,7 @@ The values provided to the module are not correct.
 | `input/missing` | A non-optional input receives no value. | `age` is not provided | Input |
 | `input/unknown` | The module does not declare that input. | `agee=5` | Input |
 | `input/repeated` | The same input is provided more than once. | `age=5` and `age=6` | Input |
-| `input/invalid-value` | The value cannot be read or calculated. | `age=5.add(` | Input, value, code of the cause |
+| `input/invalid-value` | The value cannot be read, or it is not a value but a formula. | `age=5.add(1)` | Input, value and, if any, code of the cause |
 | `input/type-mismatch` | The value has a different type from the declared one. | `age="five"` | Input, expected and found types |
 
 ### `value`

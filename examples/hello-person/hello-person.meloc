@@ -26,3 +26,13 @@ structures:
       -
         name: age
         type: number
+
+tests:
+  -
+    intention: A person is greeted with their name and age.
+    inputs:
+      person: person(name: "Ada", age: 36)
+    expected-output: "Hello, Ada! You are 36 years old."
+  -
+    intention: Without a person, the whole world is greeted.
+    expected-output: "Hello, world! You are 4500000000 years old."

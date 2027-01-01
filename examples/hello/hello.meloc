@@ -9,3 +9,13 @@ inputs:
     -
         name: name
         type: text?
+
+tests:
+    -
+        intention: A person is greeted by name.
+        inputs:
+            name: "Ada"
+        expected-output: "Hello, Ada!"
+    -
+        intention: Without a name, the whole world is greeted.
+        expected-output: "Hello, world!"

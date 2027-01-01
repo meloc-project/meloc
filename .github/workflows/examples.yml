@@ -1,0 +1,28 @@
+name: Examples
+
+on:
+  push:
+    branches: [main]
+    paths: [spec/**, .github/workflows/examples.yml]
+  pull_request:
+    paths: [spec/**, .github/workflows/examples.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  examples:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: meloc-project/meloc-interpreter
+          path: interpreter
+      - name: Build the interpreter
+        run: cargo build --locked
+        working-directory: interpreter
+      - name: Run the examples of the specification
+        run: python3 interpreter/scripts/check_spec_examples.py spec/index.md

@@ -132,13 +132,13 @@ These examples are not intended to define or limit Meloc’s application scope. 
 #### 0.2.0 — State and Actions
 
 - Data properties.
-- Operation functions.
 - Action functions.
 - Changes: an action declares in `changes` the new value of each data property. They replace mutability calls (`//`). Every formula sees the data as it was before the action, so the order never matters.
 
 #### Later — No Version Yet
 
 - Explain results (`explain`): the interpreter shows how it reached a result, step by step. It does not change the specification.
+- Operation functions: only if two real modules repeat a calculation that a list cannot solve (see Important Reminders).
 
 ## Specification Changes
 
@@ -152,6 +152,7 @@ _No pending changes._
 
 - **Structures have no native properties or functions, and adding one is a breaking change.** Its name would become reserved, so any module with a structure property of that name would stop being valid (§4.10). It would require a new major version, or a new minor version while the specification is below 1.0.
 - **Arithmetic uses functions, not signs.** Signs are more familiar, but making them safe requires rules that nobody expects from them. Adding them later would break no module, because `+`, `-`, `*`, and `/` are not valid between values today.
+- **Version 0.1.0 has no functions written by the author.** Adding them later breaks no module, because both a `functions` field and a call such as `double(2)` are errors today, but removing them would. Repeated calculations can usually be solved with a derived property, or with a list of structures that holds the intermediate values. The decision is reopened when two real modules repeat a calculation that a list cannot solve. Decided on 1 January 2027: only 1 of 30 modules repeated calculations, but they were small.
 - **Elements with their own fields are declared in lists, with an explicit `name`.** Dictionaries by name were tried on 1 January 2027 and discarded: they are shorter, but a reader could not tell the names of the author from the fields of Meloc without colors. Dictionaries are only for pairs of a name and a value, such as `results` or the `inputs` of a test.
 
 ## Benchmarks

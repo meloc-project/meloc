@@ -582,6 +582,51 @@ The optional modifier may be used at any level of a type expression: `number?`, 
 
 `none` and `some` have no attributes or functions: using any of them is an error.
 
+#### Answers without a value
+
+A property SHOULD NOT return a false value, such as a price of `0` or `-1`, to say that there is no answer. Depending on the question, it SHOULD return:
+
+- `no`, when the answer is negative: whether a customer has a discount.
+- `none`, when there is no value and the reason is evident: the winner of a game that has not ended.
+- A structure with the value and the problem, both optional, when whoever asks needs to know the reason. The problem SHOULD be a select (§4.9), so that the possible reasons are known.
+
+For example, a parcel that is too heavy has no price:
+
+```meloc
+inputs:
+  -
+    name: weight
+    type: number
+
+selects:
+  -
+    name: rejection
+    options:
+      - no-weight
+      - too-heavy
+
+structures:
+  -
+    name: quote
+    properties:
+      -
+        name: price
+        type: number?
+      -
+        name: problem
+        type: rejection?
+
+output:
+  type: quote
+  formula:
+    > if weight <= 0 then quote(problem: rejection.no-weight)
+    > else if weight > 30 then quote(problem: rejection.too-heavy)
+    > else if weight > 10 then quote(price: 12)
+    > else quote(price: 5)
+```
+
+With a `weight` of 31, it returns `quote(price: none, problem: rejection.too-heavy)`. Nothing prevents a formula from returning both a price and a problem, or neither of them, so each case SHOULD have a test (§4.12).
+
 ## 6. Formulas
 
 A **formula** is an expression used in fields such as `formula` and `value`. It may:
@@ -701,6 +746,8 @@ Equalities MUST NOT be chained without parentheses, because it is not clear what
 ### 6.6 Logic statements
 
 Logic statements use the keywords `if`, `then`, and `else`. All three are mandatory: `if some-list.count = 1 then "Hello" else none`. They are expressions, not block statements, and may be nested.
+
+When an `if` has several cases, each one SHOULD be on its own line, starting with `if`, `else if`, or `else`, as in the example of §5.6. It is read from top to bottom, and the first condition that is met decides the result.
 
 ### 6.7 Scope
 

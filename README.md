@@ -74,7 +74,7 @@ It returns `180`. Then change the rule, or one of its tests, and run it again.
 
 ## What it is not
 
-Meloc is not a general-purpose language. A module takes data and returns data: it does not draw screens, call services, or store anything. The application that uses it does that.
+Version 0.1.0 only calculates. A module takes data and returns data: it does not draw screens, call services, or store anything. The application that uses it does that.
 
 It is deliberately less expressive than Python or Rust, and often longer. The bet is that rules are easier to review this way, by people and by AI agents. **That has not been proven yet.**
 

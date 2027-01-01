@@ -306,8 +306,6 @@ A structure name MAY be used as a type expression (§5). A value of that type is
 
 A structure MUST NOT require another value of itself, either directly or through others, because no value of it could ever be built: a property of the structure `person` cannot have the type `person` or `list(person)`, but it can have `person?`, `list(person)?`, or `list(person?)`.
 
-A structure that is declared but not used is valid.
-
 Equality compares structures by value, never by reference: two values of the same structure are equal when all their properties are equal, so `person(name: "Ada", age: 36) = person(age: 36, name: "Ada")` resolves to `yes`.
 
 Structures have no native properties or functions, so a property can have the name of a native one of another type, such as `count`. To operate on several values of the same kind, they should be declared as a list: given `expenses` of type `list(expense)`, `expenses.transform(it.amount).sum` adds the `amount` of each `expense`.
@@ -913,6 +911,18 @@ An open property is part of what the module offers to others. Opening a property
 
 Inputs and the output are always visible from outside. From inside the module, all properties are accessible. No property can be modified, either from inside or from outside.
 
+### 7.1 Unused elements
+
+Something that a module declares but does not use is probably a mistake, and it makes the module harder to understand. These elements MUST be used; otherwise, the module is invalid (`declaration/unused`):
+
+- **Inputs**, by a formula.
+- **Static and derived properties**, by a formula or a rule (§5.1). There are two exceptions: an open property, because it is for others, and a derived property with `rules`, because they can reject the inputs even when nothing uses its value.
+- **Structures and selects**, by a formula or by the type of another element. A structure that is only used by itself is not used.
+
+The `property` of a `result-by-option` counts as a formula. Uses in `tests` do not count, because they do not affect the result.
+
+An element that is only used by an unused one is not an error, because it is a consequence of the other.
+
 ## 8. Module Usage and Life Cycle
 
 Modules are directly executed by the interpreter. When executed, a module takes its inputs and produces its output. In future versions, modules will also be accessible from other modules that consume them as dependencies.
@@ -979,7 +989,8 @@ An author SHOULD NOT have to correct a module one error at a time. The interpret
 3. **Declarations:** names, types, options, and the version of the module. One error for each incorrect name, type, or option.
 4. **Formulas:** their types (§6.8), circular dependencies (§6.7), and structures that always require themselves (§4.10). One error for each incorrect formula, at least one circular dependency of each field, and at least one of those structures.
 5. **Static values:** the calculation of the static properties, their rules, and the rules that use them. One error for each incorrect property.
-6. **Tests:** one error for each expected value that is not met. A test that cannot be executed reports the error that prevents it.
+6. **Unused elements:** one error for each element that has to be used and is not (§7.1).
+7. **Tests:** one error for each expected value that is not met. A test that cannot be executed reports the error that prevents it.
 
 The interpreter MUST report all the errors of the first stage that has any, and MUST NOT continue to the next one. In this way, two interpreters find the same errors.
 
@@ -1118,6 +1129,7 @@ A declaration is well formed but makes no sense.
 | `declaration/incompatible-rules` | Two rules cannot be met together. | `min-value: 9` and `max-value: 1` | Both rules |
 | `declaration/circular-dependency` | A property depends on itself. | `a` uses `b`, and `b` uses `a` | Path of the cycle |
 | `declaration/endless-structure` | A structure requires another value of itself. | A `person` with a property of type `person` | Path of the cycle |
+| `declaration/unused` | The module declares something that it does not use (§7.1). | An input that no formula uses | Name |
 
 ### `syntax`
 

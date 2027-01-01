@@ -139,6 +139,8 @@ These examples are not intended to define or limit Meloc’s application scope. 
 
 - Explain results (`explain`): the interpreter shows how it reached a result, step by step. It does not change the specification.
 - Operation functions: only if two real modules repeat a calculation that a list cannot solve (see Important Reminders).
+- Random inputs: the interpreter gives a random value to an input when nobody provides it. Formulas stay deterministic, and tests still set the value. There is no `random` function, because its result could not be tested and it would break a guarantee (§8.1). Passwords need a secure source of randomness.
+- List of consecutive numbers: a simple way to create the numbers from 1 to N. Today it needs `repeated-list` and `accumulate`. It would also make a native `is-prime` unnecessary.
 
 ## Specification Changes
 

@@ -927,7 +927,7 @@ A module is valid if:
 - No property depends on itself (§6.7).
 - It passes all its tests (§4.12).
 
-The interpreter MUST NOT execute an invalid module. Errors MUST be explicit and deterministic: in the same version of an interpreter, the same module and inputs always return the same error.
+The interpreter MUST NOT execute an invalid module. Errors MUST be explicit and deterministic: in the same version of an interpreter, the same module and inputs always return the same errors.
 
 ### 9.1 Errors
 
@@ -939,9 +939,28 @@ Every error MUST include:
 
 An error SHOULD also include a message for humans. Its text is free, so that it can be improved or translated: tools MUST rely on the code, not on the message.
 
-When there are several errors, the interpreter MUST report at least one of them. Two interpreters MAY report different ones, but both MUST reject the module or its execution.
-
 Codes are stable: changing the meaning of a code or removing it is a breaking change (§10). Errors outside the module, such as a file that does not exist, have no code.
+
+### 9.2 Several errors
+
+An author SHOULD NOT have to correct a module one error at a time. The interpreter MUST validate a module by stages, in this order:
+
+1. **Document:** the encoding, the format, and the `doctype`. The interpreter MAY report only the first error.
+2. **Fields:** the fields of each element: whether they are missing or unknown, whether they can be used together, their shape, and their rules (§5.1). One error for each incorrect field.
+3. **Declarations:** names, types, options, and the version of the module. One error for each incorrect name, type, or option.
+4. **Formulas:** their types (§6.8), circular dependencies (§6.7), and structures that always require themselves (§4.10). One error for each incorrect formula, at least one circular dependency of each field, and at least one of those structures.
+5. **Static values:** the calculation of the static properties, their rules, and the rules that use them. One error for each incorrect property.
+6. **Tests:** one error for each expected value that is not met. A test that cannot be executed reports the error that prevents it.
+
+The interpreter MUST report all the errors of the first stage that has any, and MUST NOT continue to the next one. In this way, two interpreters find the same errors.
+
+An error that is only a consequence of another MUST NOT be reported. For example, when a static property cannot be calculated, the ones that use it are not errors; and when the name of a structure is invalid, the types that use it are not errors either. A wrong formula does not affect the formulas that use its property, because they are checked with its declared type.
+
+The file name (§4.2) does not belong to the document, so its error MAY be reported separately.
+
+Once the module is valid, the provided inputs are checked: the interpreter MUST report all their errors, one for each input. After that, the execution MAY stop at the first error.
+
+When there are several errors, each one MUST be clearly separated from the others, and they SHOULD be numbered. Their order is free.
 
 ## 10. Versioning
 

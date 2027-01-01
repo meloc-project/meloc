@@ -141,6 +141,7 @@ These examples are not intended to define or limit Meloc’s application scope. 
 - Operation functions: only if two real modules repeat a calculation that a list cannot solve (see Important Reminders).
 - Random inputs: the interpreter gives a random value to an input when nobody provides it. Formulas stay deterministic, and tests still set the value. There is no `random` function, because its result could not be tested and it would break a guarantee (§8.1). Passwords need a secure source of randomness.
 - List of consecutive numbers: a simple way to create the numbers from 1 to N. Today it needs `repeated-list` and `accumulate`. It would also make a native `is-prime` unnecessary.
+- Text patterns (`as-pattern`): a native property that turns each digit of a text into `0`, each uppercase letter into `A`, and each lowercase letter into `a`, so that `plate.as-pattern = "0000 AAA"` checks a format. It came up as an alternative to regular expressions, which are hard to read. **It has not been proven to cover every case**: texts of variable length, such as an email, and codes that mix digits and letters, such as `#FF00A0`, already need another way.
 
 ## Specification Changes
 

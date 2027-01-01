@@ -10,13 +10,9 @@ derived:
     name: winner
     type: player?
     formula:
-      > if lines.count-filtered(
-      >   it = list(player.x, player.x, player.x)
-      > ) > 0
+      > if lines.contains(list(player.x, player.x, player.x))
       > then player.x
-      > else if lines.count-filtered(
-      >   it = list(player.o, player.o, player.o)
-      > ) > 0
+      > else if lines.contains(list(player.o, player.o, player.o))
       > then player.o
       > else none
   -

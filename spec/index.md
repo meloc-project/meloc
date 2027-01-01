@@ -597,6 +597,7 @@ Native properties and functions:
 - `accumulate(start: U, step: it expression) → U`: the result of updating a value once per item, in order (§6.4).
 - `add(item: T) → list(T)`: a copy with the item appended; the item must match the item type.
 - `as-text → text`: joins the items without a separator, converting non-text items. The items cannot be optional or contain structures, which have no `as-text`.
+- `at-least-one(it expression) → assertion`: whether one or more items satisfy an assertion: `items.at-least-one(it.price > 100)`. To look for an exact item, `contains` is shorter.
 - `contains(item: T) → assertion`: whether any item equals the given one.
 - `count → number`: the number of items.
 - `count-filtered(it expression) → number`: the number of items that match the assertion, or `0` when none does.
@@ -784,7 +785,7 @@ A property MUST NOT be compared with itself, because the result would always be 
 
 Equalities MUST NOT be chained without parentheses, because it is not clear what is being compared: `a = b = c` is not valid. It can be written as `a = b and b = c` to check that all the values are equal, or as `(a = b) = c` when `c` is an assertion.
 
-`and` and `or` only calculate their right side when the left one does not decide the result: `no and 1.divide(0) = 1` resolves to `no`. The types of both sides are always checked (§6.8).
+`and` and `or` only calculate their right side when the left one does not decide the result: `no and 1.divide(0) = 1` resolves to `no`. The types of both sides are always checked (§6.8). In the same way, `every` and `at-least-one` go through the list in order and stop at the first item that decides the result: `list(1, 0).at-least-one(1.divide(it) = 1)` resolves to `yes`.
 
 ### 6.6 Logic statements
 

@@ -394,10 +394,11 @@ A module that passes its tests may still have cases that no test describes. The 
 - **Options:** an option of `result-by-option` that is never used, including `none` when it is possible.
 - **Calculations:** a condition or a comparison that is never calculated, such as the right side of an `and` whose left side is always `no`.
 - **Results:** a formula whose result is not checked by any test.
+- **Answers:** a property or an output of type `assertion` whose result is never `yes`, or never `no`. With the type `assertion?`, also when it is never `none`.
 
 A formula only counts as tested when a test checks its result, either directly or through other properties that use it. Inside an `it` expression, it is enough that one of the items meets the case.
 
-The cases inside a branch or an option that is never used MUST NOT be listed, because they are only a consequence. Each case MUST include its place, as in errors (§9.1), and the condition, comparison, or option that it refers to.
+The cases inside a branch or an option that is never used MUST NOT be listed, because they are only a consequence. Each case MUST include its place, as in errors (§9.1), and the condition, comparison, option, or answer that it refers to.
 
 Untested cases are not errors: the module is valid, and its execution MUST NOT depend on them. Some of them may be impossible, such as a limit that the rules of an input do not allow. Having none does not prove that a module is correct, only that its tests describe all these cases.
 

@@ -729,10 +729,10 @@ formula:
 
 Each line break is part of the text, exactly as `\n`, no matter how the file encodes it. The spaces at the beginning and at the end of each line are also part of the text, except the one that NestedText requires after `>`. Therefore, when `name` is `"Ada"`, the example equals `"Dear Ada,\n\nYour order is ready:\n  - 1 lamp"`. Line breaks inside an interpolation belong to its formula, not to the text.
 
-**Interpolation** inserts the result of a formula into a text literal by writing it between braces. `{x}` is equivalent to `x.as-text`, so it is only valid where `x.as-text` is:
+**Interpolation** inserts the result of a formula into a text literal by writing it between braces. `{x}` is equivalent to `x.as-text`, so it is only valid where `x.as-text` is. Lists are the only exception, because they cannot be inserted directly:
 
 - `"You are {age} years old."`, where `age` is a `number`: valid.
-- `"Fruits: {fruits}"`, where `fruits` is a `list(text)`: valid; it joins the items, as `fruits.as-text` does.
+- `"Numbers: {numbers}"`, where `numbers` is a `list(number)`: not valid, because its items would have no separator, and `list(4, 8)` would look like `48`. Both `"Numbers: {numbers.join-as-text(\", \")}"` and `"Numbers: {numbers.as-text}"` are valid, because the author decides how to join them.
 - `"Hello, {name}!"`, where `name` is a `text?`: not valid, because `none` has no attributes. `if name = some then "Hello, {name}!" else "Hello!"` is valid (§6.8).
 - `"Hello, {title.trimmed}!"`, where `title` is a `text`: not valid, because `trimmed` returns a `text?`. The result can be declared as a derived property and checked there (§6.8).
 - `"By {author}"`, where `author` is a structure: not valid, because structures have no `as-text`. `"By {author.name}"` is valid.

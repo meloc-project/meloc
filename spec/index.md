@@ -778,14 +778,15 @@ Operations are resolved in this order, which parentheses can change:
 1. `>`, `>=`, `<=`, `<`
 2. `=`, `!=`
 3. `not`
-4. `and`
-5. `or`
+4. `and`, `or`, which cannot be mixed without parentheses
 
 `not` denies the whole equality or comparison that follows it: `not 1 = 2` equals `not (1 = 2)` and resolves to `yes`. To deny only the first value, parentheses are needed: `(not a) = b`. They are also mandatory when `not` is on the right side: `a = not b` is not valid, and it MUST be written as `a = (not b)`.
 
 A property MUST NOT be compared with itself, because the result would always be the same: `it.code = it.code` is not valid. This also applies to `it`, `outer-it`, and `accumulated`, and to every comparison operator.
 
 Equalities MUST NOT be chained without parentheses, because it is not clear what is being compared: `a = b = c` is not valid. It can be written as `a = b and b = c` to check that all the values are equal, or as `(a = b) = c` when `c` is an assertion.
+
+`and` and `or` MUST NOT be mixed in the same operation without parentheses, because people read them in different ways: some go from left to right, and others calculate `and` first. `has-coupon or is-member and is-weekend` is not valid, and it MUST be written as `(has-coupon or is-member) and is-weekend` or as `has-coupon or (is-member and is-weekend)`. Using only one of them, as in `a and b and c`, does not need parentheses.
 
 `and` and `or` only calculate their right side when the left one does not decide the result: `no and 1.divide(0) = 1` resolves to `no`. The types of both sides are always checked (§6.8). In the same way, `every` and `at-least-one` go through the list in order and stop at the first item that decides the result: `list(1, 0).at-least-one(1.divide(it) = 1)` resolves to `yes`.
 
@@ -1164,7 +1165,7 @@ A formula cannot be read.
 | `syntax/unterminated-text` | A text literal has no closing quote. | `"hello` | — |
 | `syntax/unknown-escape` | A text has an escape sequence that does not exist. | `"a\tb"` | Sequence, available ones |
 | `syntax/invalid-interpolation` | An interpolation is empty, nested, or unclosed, or a brace is not escaped. | `"Hello, {}"` | Broken condition |
-| `syntax/ambiguous-operation` | An operation needs parentheses. | `a = b = c`, `a = not b` | Valid alternatives |
+| `syntax/ambiguous-operation` | An operation needs parentheses. | `a = b = c`, `a = not b`, `a or b and c` | Valid alternatives |
 | `syntax/mixed-inputs` | A call mixes positional and named inputs. | `5.clamp(1, max: 3)` | — |
 | `syntax/too-deep` | A formula or a type expression has more levels than the interpreter admits (§6.9). | A formula with 5,000 nested parentheses | Limit |
 

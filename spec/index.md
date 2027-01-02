@@ -490,17 +490,35 @@ Native properties and functions:
 - `power(of: number) → number`: integer exponentiation; the exponent must be whole. A negative one divides: `2.power(-2)` returns `0.25`, and it is an error when the base is zero. `0.power(0)` returns `1`.
 - `root(degree: number) → number`: nth root; the degree must be a positive whole number. A root that is not exact MUST be rounded right after it (see below). The even root of a negative number does not exist, so it is always an error.
 - `round → number`: rounds to the nearest integer. Ties move away from zero: `2.5` returns `3` and `-2.5` returns `-3`.
+- `round-as-text(decimal-places: number, decimal-separator: text?, thousands-separator: text?) → text`: rounds like `round-to` and writes the result with exactly that number of decimals (see below).
 - `round-down → number`: rounds down.
 - `round-to(decimal-places: number) → number`: rounds to the given number of decimal places, which must be whole. A negative number of places rounds to tens, hundreds, and so on: `1234.round-to(-2)` returns `1200`. Ties are resolved as in `round`.
 - `round-up → number`: rounds up.
 - `subtract(number: number) → number`: arithmetic subtraction.
 
-**Roots that are not exact.** The square root of 2 has endless decimals, so it cannot be kept as an exact value: `2.root(2)` is an error. It is valid when `round`, `round-to`, `round-up`, or `round-down` is called right after it, because the interpreter MUST calculate both as a single operation and round only once:
+**Roots that are not exact.** The square root of 2 has endless decimals, so it cannot be kept as an exact value: `2.root(2)` is an error. It is valid when `round`, `round-to`, `round-as-text`, `round-up`, or `round-down` is called right after it, because the interpreter MUST calculate both as a single operation and round only once:
 
 - `2.root(2).round-to(4)` returns `1.4142`.
 - `2.root(2).add(1).round-to(4)` is not valid, because the root is used before it is rounded. The same happens when the root is rounded in another property.
 
 When the calculation continues, the root SHOULD be rounded first with more decimals than needed, and the result at the end: `2.root(2).round-to(4).multiply(100).round-to(2)` returns `141.42`, while `2.root(2).round-to(2).multiply(100)` returns `141`. The larger the numbers it is multiplied by, the more decimals the root needs.
+
+**Numbers for people.** A number has no trailing zeros, because `3.50` and `3.5` are the same one, so `"{price} €"` may show `3.5 €`. `round-as-text` writes it with a fixed number of decimals:
+
+| Formula | Result |
+| --- | --- |
+| `3.5.round-as-text(2)` | `3.50` |
+| `1234.5.round-as-text(2, ",")` | `1234,50` |
+| `1234.5.round-as-text(2, ",", ".")` | `1.234,50` |
+| `1234.5.round-as-text(0)` | `1235` |
+
+- `decimal-separator` is a point when it is omitted, as in every number that Meloc writes.
+- `thousands-separator` divides the whole part in groups of three digits. When it is omitted, there are no groups.
+- Each separator MUST be a single character other than a letter, a digit, or `-`, and both MUST be different, even when the result would not use them. Otherwise, the text could be read as another number.
+- Separators never depend on the language or the country of the computer, so that a module always returns the same result.
+- A negative number that is rounded to zero has no sign: `(-0.004).round-as-text(2)` returns `0.00`.
+
+The result is a text, so it SHOULD be the last step: calculations use the number.
 
 ### 5.4 Texts
 
@@ -726,7 +744,7 @@ Positional and named syntax MUST NOT be mixed in the same call. In named syntax,
 
 Native attributes and functions are declared with a **signature**: `name(input: type) → type`. The type after the arrow is the type of the result. In list signatures, `T` is the item type.
 
-An input accepts `none` only when its type is optional: `"a".add("")` is not valid. A native function declares an optional input only when the absence of a value has a meaning of its own that cannot be expressed otherwise, such as `replacement` in `replace`. An optional input may be omitted.
+An input accepts `none` only when its type is optional: `"a".add("")` is not valid. A native function declares an optional input only when the absence of a value has a meaning of its own that cannot be expressed otherwise, such as `replacement` in `replace`. The only exception is `decimal-separator` in `round-as-text`, which is a point when it is omitted (§5.3). An optional input may be omitted.
 
 Attributes and functions never modify the original value; they always return a new one: `my-number.round` returns the rounded value and leaves `my-number` unchanged.
 

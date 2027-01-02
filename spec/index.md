@@ -717,6 +717,18 @@ Text literals admit these escape sequences:
 
 Any other sequence that starts with a backslash, such as `\t`, is not valid.
 
+**Several lines.** A text literal MAY continue on the following lines of its formula. Given `name` of type `text`:
+
+```meloc
+formula:
+  > "Dear {name},
+  >
+  > Your order is ready:
+  >   - 1 lamp"
+```
+
+Each line break is part of the text, exactly as `\n`, no matter how the file encodes it. The spaces at the beginning and at the end of each line are also part of the text, except the one that NestedText requires after `>`. Therefore, when `name` is `"Ada"`, the example equals `"Dear Ada,\n\nYour order is ready:\n  - 1 lamp"`. Line breaks inside an interpolation belong to its formula, not to the text.
+
 **Interpolation** inserts the result of a formula into a text literal by writing it between braces. `{x}` is equivalent to `x.as-text`, so it is only valid where `x.as-text` is:
 
 - `"You are {age} years old."`, where `age` is a `number`: valid.

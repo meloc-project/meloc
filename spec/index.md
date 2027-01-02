@@ -1,7 +1,7 @@
 # The Meloc Specification
 
 - **Specification version**: 0.1.0 (MVP, in development)
-- **Last update**: 1 January 2027
+- **Last update**: 2 January 2027
 
 Meloc is a specification for building software through a data-oriented, declarative model. It defines a minimal, human-readable schema for creating complete, self-contained, and portable software modules that humans and AI agents can understand, verify, and maintain.
 
@@ -556,6 +556,8 @@ Native properties and functions:
 - `contains(text: text) → assertion`: whether the text contains the exact given text.
 - `count → number`: the number of characters.
 - `ends-with(text: text) → assertion`: whether the text ends with the exact given text.
+- `first(count: number) → text`: the first characters, or the whole text when it has fewer: `"Meloc".first(3)` returns `Mel`. `count` MUST be a whole number greater than or equal to 1.
+- `last(count: number) → text`: the last characters, in the same order, or the whole text when it has fewer: `"Meloc".last(3)` returns `loc`. `count` has the same restriction as in `first`.
 - `lowercase → text`: the text in lowercase.
 - `replace(occurrence: text, replacement: text?, count: number?) → text?`: replaces all occurrences, or at most `count`; `count: 1` replaces only the first. `count` MUST be a whole number greater than or equal to 1. An empty `replacement` removes the occurrences.
 - `spaces-collapsed → text`: collapses every run of whitespace into a single space.
@@ -624,10 +626,12 @@ Native properties and functions:
 - `count-filtered(it expression) → number`: the number of items that match the assertion, or `0` when none does.
 - `every(it expression) → assertion`: whether every item satisfies an assertion.
 - `filter(it expression) → list(T)?`: only the items that match the assertion, or `none` when none does. `filter(it = some)` also makes the item type non-optional (§6.8).
+- `first(count: number) → list(T)`: a copy with the first items, or with all of them when there are fewer: `list(9, 7, 8).first(2)` returns `list(9, 7)`. `count` MUST be a whole number greater than or equal to 1. To get a single item, use `get(1)`.
 - `get(index: number) → T`: the value at the given position.
 - `highest → number`: the highest item. It has the same restriction as `sum`.
 - `join(list: list(T)) → list(T)`: concatenates two lists.
 - `join-as-text(separator: text) → text`: joins the items using the separator, converting non-text items. It has the same restrictions as `as-text`.
+- `last(count: number) → list(T)`: a copy with the last items, in the same order, or with all of them when there are fewer: `list(9, 7, 8).last(2)` returns `list(7, 8)`. `count` has the same restriction as in `first`.
 - `lowest → number`: the lowest item. It has the same restriction as `sum`.
 - `replace(occurrence: T, replacement: T, count: number?) → list(T)`: a copy replacing all matches, or at most `count`; `count: 1` replaces only the first match. `count` MUST be a whole number greater than or equal to 1.
 - `reverse → list(T)`: a copy with the items in reverse order.
@@ -636,6 +640,21 @@ Native properties and functions:
 - `sort-descending(it expression) → list(T)`: like `sort-ascending`, but in the opposite direction. Items with the same number or text also keep their order, so it does not equal `sort-ascending` followed by `reverse`.
 - `sum → number`: the sum of all items. The item type MUST be `number`: a `list(number?)` is not valid.
 - `transform(it expression) → list(U)`: a list produced by transforming each item; `U` is the type of the it expression.
+
+**All the items but one.** `names.first(names.count.subtract(1))` returns every name but the last one. With a single name, `count` is 0 and the execution fails, so that case needs an `if` in the same formula:
+
+```meloc
+derived:
+  -
+    name: signature
+    type: text
+    formula:
+      > if names.count = 1 then names.get(1)
+      > else names.first(names.count.subtract(1)).join-as-text(", ")
+      >   .add(" and ").add(names.get(names.count))
+```
+
+With `list("Ana", "Leo", "Eva")`, it returns `Ana, Leo and Eva`.
 
 ### 5.6 None, some, and optional types
 
